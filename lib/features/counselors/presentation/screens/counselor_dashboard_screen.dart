@@ -13,7 +13,6 @@ import 'package:suara_siswa/shared/utils/date_formatter.dart';
 import 'package:suara_siswa/shared/widgets/app_badge.dart';
 import 'package:suara_siswa/shared/widgets/modern_card.dart';
 import 'package:suara_siswa/shared/widgets/section_header.dart';
-import 'package:suara_siswa/shared/widgets/stat_card.dart';
 
 class CounselorDashboardScreen extends ConsumerStatefulWidget {
   const CounselorDashboardScreen({super.key});
@@ -65,7 +64,7 @@ class _CounselorDashboardScreenState
     final reportRepo = ref.watch(reportRepositoryProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF6F7F6),
       body: SafeArea(
         child: RefreshIndicator(
           color: AppColors.primary,
@@ -75,397 +74,322 @@ class _CounselorDashboardScreenState
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ─── 1. Top Header ───────────────────────────────────────────
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: FutureBuilder<ApiResponse<List<ReportModel>>>(
+              future: reportRepo.getReports(),
+              builder: (context, snapshot) {
+                final reports = snapshot.data?.data ?? [];
+                final total = reports.length;
+                final underReview = reports
+                    .where((r) =>
+                        r.status == ReportStatus.submitted ||
+                        r.status == ReportStatus.underReview)
+                    .length;
+                final inProgress = reports
+                    .where((r) => r.status == ReportStatus.inProgress)
+                    .length;
+                final resolved = reports
+                    .where((r) =>
+                        r.status == ReportStatus.resolved ||
+                        r.status == ReportStatus.closed)
+                    .length;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            schoolName,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.slate900,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            counselorName,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.slate500,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Consumer(
-                      builder: (context, ref, _) {
-                        final unreadCount =
-                            ref.watch(unreadNotificationsCountProvider);
-                        return Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            InkWell(
-                              onTap: () => context.push('/notifications'),
-                              borderRadius: BorderRadius.circular(16),
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: AppColors.borderStrong,
-                                    width: 1,
-                                  ),
-                                ),
-                                child: const Icon(
-                                  Icons.notifications_none_rounded,
-                                  size: 20,
-                                  color: AppColors.slate700,
-                                ),
-                              ),
-                            ),
-                            if (unreadCount > 0)
-                              Positioned(
-                                top: 4,
-                                right: 4,
-                                child: Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.primary,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // ─── 2. Kartu Konselor & Sekolah ──────────────────────────────
-                _buildCrimsonCounselorCard(
-                  counselorName: counselorName,
-                  schoolName: schoolName,
-                  schoolCode: schoolCode,
-                  isCodeVisible: _isCodeVisible,
-                  onToggleCodeVisibility: _toggleCodeVisibility,
-                ),
-                const SizedBox(height: 20),
-
-                // ─── 3. Quick Actions Management ─────────────────────────────
-                SectionHeader(
-                  title: 'Kelola Sekolah & Siswa',
-                  padding: EdgeInsets.zero,
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildActionTile(
-                        icon: Icons.meeting_room_outlined,
-                        accentColor: const Color(0xFF2563EB),
-                        title: 'Kelas & Siswa',
-                        onTap: () => context.push('/counselor/classes'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _buildActionTile(
-                        icon: Icons.person_add_alt_1_outlined,
-                        accentColor: const Color(0xFF059669),
-                        title: 'Undang Guru BK',
-                        onTap: () => context.push('/counselor/invitations'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _buildActionTile(
-                        icon: Icons.article_outlined,
-                        accentColor: const Color(0xFF7C3AED),
-                        title: 'Konten Edukasi',
-                        onTap: () => context.push('/counselor/content'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 22),
-
-                // ─── 4. Metric Stat Cards Grid ───────────────────────────────
-                SectionHeader(
-                  title: 'Statistik Laporan Masuk',
-                  subtitle: 'Ketuk kartu untuk melihat daftar laporan',
-                  actionText: 'Lihat Semua',
-                  onAction: () => context.push('/counselor/reports?status=ALL'),
-                  padding: EdgeInsets.zero,
-                ),
-                const SizedBox(height: 12),
-                FutureBuilder<ApiResponse<List<ReportModel>>>(
-                  future: reportRepo.getReports(),
-                  builder: (context, snapshot) {
-                    final reports = snapshot.data?.data ?? [];
-                    final total = reports.length;
-                    final underReview = reports
-                        .where((r) =>
-                            r.status == ReportStatus.submitted ||
-                            r.status == ReportStatus.underReview)
-                        .length;
-                    final inProgress = reports
-                        .where((r) => r.status == ReportStatus.inProgress)
-                        .length;
-                    final resolved = reports
-                        .where((r) =>
-                            r.status == ReportStatus.resolved ||
-                            r.status == ReportStatus.closed)
-                        .length;
-
-                    return GridView.count(
-                      crossAxisCount: 2,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      childAspectRatio: 1.25,
+                    // ─── 1. Top Header ───────────────────────────────────────
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        StatCard(
-                          title: 'Semua Laporan',
-                          value: '$total',
-                          icon: Icons.assignment_outlined,
-                          iconColor: AppColors.slate900,
-                          onTap: () =>
-                              context.push('/counselor/reports?status=ALL'),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                schoolName,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.slate900,
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                counselorName,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.slate500,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        StatCard(
-                          title: 'Ditinjau',
-                          value: '$underReview',
-                          icon: Icons.visibility_outlined,
-                          iconColor: const Color(0xFFD97706),
-                          onTap: () => context
-                              .push('/counselor/reports?status=UNDER_REVIEW'),
-                        ),
-                        StatCard(
-                          title: 'Diproses',
-                          value: '$inProgress',
-                          icon: Icons.sync_rounded,
-                          iconColor: const Color(0xFF7C3AED),
-                          onTap: () => context
-                              .push('/counselor/reports?status=IN_PROGRESS'),
-                        ),
-                        StatCard(
-                          title: 'Selesai',
-                          value: '$resolved',
-                          icon: Icons.check_circle_outline_rounded,
-                          iconColor: const Color(0xFF059669),
-                          onTap: () => context
-                              .push('/counselor/reports?status=RESOLVED'),
+                        Consumer(
+                          builder: (context, ref, _) {
+                            final unreadCount =
+                                ref.watch(unreadNotificationsCountProvider);
+                            return Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                InkWell(
+                                  onTap: () => context.push('/notifications'),
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.04),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: const Icon(
+                                      Icons.notifications_none_rounded,
+                                      size: 20,
+                                      color: AppColors.slate700,
+                                    ),
+                                  ),
+                                ),
+                                if (unreadCount > 0)
+                                  Positioned(
+                                    top: 4,
+                                    right: 4,
+                                    child: Container(
+                                      width: 8,
+                                      height: 8,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.primary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
                         ),
                       ],
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
+                    ),
+                    const SizedBox(height: 16),
 
-                // ─── 5. Laporan Masuk Terbaru ────────────────────────────────
-                SectionHeader(
-                  title: 'Laporan Masuk Terbaru',
-                  subtitle: 'Pengaduan siswa yang membutuhkan perhatian',
-                  actionText: 'Lihat Semua',
-                  onAction: () => context.push('/counselor/reports?status=ALL'),
-                  padding: EdgeInsets.zero,
-                ),
-                const SizedBox(height: 12),
-                FutureBuilder<ApiResponse<List<ReportModel>>>(
-                  future: reportRepo.getReports(),
-                  builder: (context, snapshot) {
-                    final reports = snapshot.data?.data ?? [];
-                    if (reports.isEmpty) {
-                      return ModernCard(
+                    // ─── 2. Kartu Konselor & Sekolah (+ Statistik Laporan) ───
+                    _buildCrimsonCounselorCard(
+                      counselorName: counselorName,
+                      schoolName: schoolName,
+                      schoolCode: schoolCode,
+                      isCodeVisible: _isCodeVisible,
+                      onToggleCodeVisibility: _toggleCodeVisibility,
+                      totalCount: total,
+                      underReviewCount: underReview,
+                      inProgressCount: inProgress,
+                      resolvedCount: resolved,
+                    ),
+                    const SizedBox(height: 18),
+
+                    // ─── 3. Quick Actions Icon Row (Gaya Konsisten Siswa) ───
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: _buildActionIconTile(
+                            icon: Icons.meeting_room_outlined,
+                            accentColor: const Color(0xFF2563EB),
+                            title: 'Kelas &\nSiswa',
+                            onTap: () => context.push('/counselor/classes'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildActionIconTile(
+                            icon: Icons.person_add_alt_1_outlined,
+                            accentColor: const Color(0xFF059669),
+                            title: 'Undang\nGuru BK',
+                            onTap: () => context.push('/counselor/invitations'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildActionIconTile(
+                            icon: Icons.article_outlined,
+                            accentColor: const Color(0xFF7C3AED),
+                            title: 'Konten\nEdukasi',
+                            onTap: () => context.push('/counselor/content'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _buildActionIconTile(
+                            icon: Icons.assignment_outlined,
+                            accentColor: AppColors.primary,
+                            title: 'Semua\nLaporan',
+                            onTap: () =>
+                                context.push('/counselor/reports?status=ALL'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+
+                    // ─── 4. Laporan Masuk Terbaru (Unified List Card) ────────
+                    SectionHeader(
+                      title: 'Laporan Masuk Terbaru',
+                      subtitle: 'Pengaduan siswa yang membutuhkan perhatian',
+                      actionText: 'Lihat Semua',
+                      onAction: () =>
+                          context.push('/counselor/reports?status=ALL'),
+                      padding: EdgeInsets.zero,
+                    ),
+                    const SizedBox(height: 10),
+                    if (reports.isEmpty)
+                      ModernCard(
+                        borderRadius: 18,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 24),
+                            horizontal: 18, vertical: 22),
                         child: Center(
                           child: Column(
                             children: [
                               Container(
-                                width: 44,
-                                height: 44,
+                                width: 42,
+                                height: 42,
                                 decoration: const BoxDecoration(
                                   color: AppColors.lightRed,
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(Icons.inbox_outlined,
-                                    color: AppColors.primary, size: 22),
+                                    color: AppColors.primary, size: 20),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 10),
                               const Text(
                                 'Belum Ada Laporan Masuk',
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: 13.5,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.slate800,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 3),
                               const Text(
                                 'Laporan pengaduan siswa akan muncul di sini secara real-time.',
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
-                                    fontSize: 12, color: AppColors.slate500),
+                                    fontSize: 11.5, color: AppColors.slate500),
                               ),
                             ],
                           ),
                         ),
-                      );
-                    }
+                      )
+                    else
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.04),
+                              blurRadius: 14,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Column(
+                          children:
+                              List.generate(reports.take(5).length, (index) {
+                            final item = reports[index];
+                            final isBullying =
+                                item.type == ReportType.bullying ||
+                                    item.category
+                                        .toLowerCase()
+                                        .contains('bully');
+                            final accentColor = isBullying
+                                ? const Color(0xFFDC2626)
+                                : item.type == ReportType.konseling
+                                    ? const Color(0xFF059669)
+                                    : item.type == ReportType.kritikSaran
+                                        ? const Color(0xFF7C3AED)
+                                        : const Color(0xFF2563EB);
 
-                    final recentReports = reports.take(4).toList();
-                    return ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: recentReports.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final item = recentReports[index];
-                        final isBullying = item.type == ReportType.bullying ||
-                            item.category.toLowerCase().contains('bully');
-                        final accentColor = isBullying
-                            ? const Color(0xFFDC2626)
-                            : item.type == ReportType.konseling
-                                ? const Color(0xFF059669)
-                                : const Color(0xFF2563EB);
-
-                        return ModernCard(
-                          borderRadius: 14,
-                          padding: const EdgeInsets.all(14),
-                          onTap: () =>
-                              context.push('/counselor/reports/${item.id}'),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (item.attachmentUrls.isNotEmpty)
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Image.network(
-                                    item.attachmentUrls.first,
-                                    width: 48,
-                                    height: 48,
-                                    fit: BoxFit.cover,
-                                    errorBuilder:
-                                        (context, error, stackTrace) =>
-                                            Container(
-                                      width: 48,
-                                      height: 48,
-                                      decoration: BoxDecoration(
-                                        color: accentColor.withOpacity(0.08),
-                                        borderRadius:
-                                            BorderRadius.circular(10),
-                                      ),
-                                      child: Icon(Icons.assignment_outlined,
-                                          color: accentColor, size: 20),
-                                    ),
-                                  ),
-                                )
-                              else
-                                Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: accentColor.withOpacity(0.08),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Icon(
-                                    isBullying
-                                        ? Icons.shield_rounded
-                                        : item.type == ReportType.konseling
-                                            ? Icons.volunteer_activism_rounded
-                                            : Icons.assignment_outlined,
-                                    color: accentColor,
-                                    size: 20,
-                                  ),
-                                ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                            return InkWell(
+                              onTap: () =>
+                                  context.push('/counselor/reports/${item.id}'),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 10),
+                                child: Row(
                                   children: [
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
+                                    Container(
+                                      width: 38,
+                                      height: 38,
+                                      decoration: BoxDecoration(
+                                        color: accentColor.withOpacity(0.12),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        isBullying
+                                            ? Icons.shield_rounded
+                                            : item.type == ReportType.konseling
+                                                ? Icons
+                                                    .volunteer_activism_rounded
+                                                : item.type ==
+                                                        ReportType.kritikSaran
+                                                    ? Icons
+                                                        .chat_bubble_outline_rounded
+                                                    : Icons.lightbulb_rounded,
+                                        color: accentColor,
+                                        size: 18,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
                                             item.category.isNotEmpty
                                                 ? item.category
                                                 : item.type.label,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                              color: accentColor,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        AppBadge.status(item.status),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      item.description,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.slate900,
-                                        height: 1.3,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '#${item.reportCode}',
-                                          style: const TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.slate400,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        const Text('•',
-                                            style: TextStyle(
-                                                color: AppColors.slate300,
-                                                fontSize: 10)),
-                                        const SizedBox(width: 6),
-                                        Expanded(
-                                          child: Text(
-                                            '${item.studentName ?? "Siswa"} (${item.className ?? "-"})',
                                             style: const TextStyle(
-                                              fontSize: 10.5,
-                                              color: AppColors.slate500,
+                                              fontSize: 12.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.slate900,
+                                              height: 1.25,
                                             ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            '${item.studentName ?? "Siswa"} (${item.className ?? "-"})',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              color: AppColors.slate500,
+                                            ),
                                           ),
-                                        ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        AppBadge.statusIcon(item.status),
+                                        const SizedBox(height: 4),
                                         Text(
                                           AppDateFormatter.formatShort(
                                               item.createdAt),
                                           style: const TextStyle(
                                             fontSize: 10,
                                             color: AppColors.slate400,
+                                            fontWeight: FontWeight.w500,
                                           ),
                                         ),
                                       ],
@@ -473,15 +397,14 @@ class _CounselorDashboardScreenState
                                   ],
                                 ),
                               ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
-                const SizedBox(height: 96),
-              ],
+                            );
+                          }),
+                        ),
+                      ),
+                    const SizedBox(height: 96),
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -489,18 +412,22 @@ class _CounselorDashboardScreenState
     );
   }
 
-  // ─── Refined Counselor Portal Card ──────────────────────────────────────────
+  // ─── Refined Counselor Portal Card (+ Statistik Laporan) ──────────────────
   Widget _buildCrimsonCounselorCard({
     required String counselorName,
     required String schoolName,
     required String schoolCode,
     required bool isCodeVisible,
     required VoidCallback onToggleCodeVisibility,
+    required int totalCount,
+    required int underReviewCount,
+    required int inProgressCount,
+    required int resolvedCount,
   }) {
     return ModernCard(
       variant: ModernCardVariant.crimson,
       borderRadius: 18,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -511,7 +438,7 @@ class _CounselorDashboardScreenState
                 'PORTAL GURU BK & KONSELOR',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.6,
                 ),
@@ -526,7 +453,7 @@ class _CounselorDashboardScreenState
                   'TERDAFTAR',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 9.5,
+                    fontSize: 9,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
                   ),
@@ -534,7 +461,7 @@ class _CounselorDashboardScreenState
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
 
           // School Join Code
           Row(
@@ -547,7 +474,7 @@ class _CounselorDashboardScreenState
                     'KODE BERGABUNG SEKOLAH',
                     style: TextStyle(
                       color: Colors.white70,
-                      fontSize: 9.5,
+                      fontSize: 9,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.5,
                     ),
@@ -562,9 +489,9 @@ class _CounselorDashboardScreenState
                             : '•••• •••• ${schoolCode.length >= 3 ? schoolCode.substring(schoolCode.length - 3) : schoolCode}',
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 18,
+                          fontSize: 16,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 1.2,
+                          letterSpacing: 1.1,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -623,7 +550,7 @@ class _CounselorDashboardScreenState
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Counselor and School Name
           Row(
@@ -639,7 +566,7 @@ class _CounselorDashboardScreenState
                       'KONSELOR',
                       style: TextStyle(
                         color: Colors.white70,
-                        fontSize: 9.5,
+                        fontSize: 9,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.5,
                       ),
@@ -651,7 +578,7 @@ class _CounselorDashboardScreenState
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 14.5,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -668,7 +595,7 @@ class _CounselorDashboardScreenState
                       'SEKOLAH',
                       style: TextStyle(
                         color: Colors.white70,
-                        fontSize: 9.5,
+                        fontSize: 9,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.5,
                       ),
@@ -680,7 +607,7 @@ class _CounselorDashboardScreenState
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 13,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -689,42 +616,140 @@ class _CounselorDashboardScreenState
               ),
             ],
           ),
+          const SizedBox(height: 14),
+
+          // Statistik Laporan di dalam Kartu Portal Guru BK
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.14),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildCardStatusItem(
+                    label: 'Semua',
+                    value: '$totalCount',
+                    onTap: () =>
+                        context.push('/counselor/reports?status=ALL'),
+                  ),
+                ),
+                Container(
+                    width: 1, height: 24, color: Colors.white.withOpacity(0.22)),
+                Expanded(
+                  child: _buildCardStatusItem(
+                    label: 'Ditinjau',
+                    value: '$underReviewCount',
+                    onTap: () =>
+                        context.push('/counselor/reports?status=UNDER_REVIEW'),
+                  ),
+                ),
+                Container(
+                    width: 1, height: 24, color: Colors.white.withOpacity(0.22)),
+                Expanded(
+                  child: _buildCardStatusItem(
+                    label: 'Diproses',
+                    value: '$inProgressCount',
+                    onTap: () =>
+                        context.push('/counselor/reports?status=IN_PROGRESS'),
+                  ),
+                ),
+                Container(
+                    width: 1, height: 24, color: Colors.white.withOpacity(0.22)),
+                Expanded(
+                  child: _buildCardStatusItem(
+                    label: 'Selesai',
+                    value: '$resolvedCount',
+                    onTap: () =>
+                        context.push('/counselor/reports?status=RESOLVED'),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildActionTile({
+  Widget _buildCardStatusItem({
+    required String label,
+    required String value,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              height: 1.1,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white.withOpacity(0.85),
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionIconTile({
     required IconData icon,
     required Color accentColor,
     required String title,
     required VoidCallback onTap,
   }) {
-    return ModernCard(
-      borderRadius: 14,
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+    return GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 38,
-            height: 38,
+            width: 58,
+            height: 54,
             decoration: BoxDecoration(
-              color: accentColor.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(10),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            child: Icon(icon, color: accentColor, size: 20),
+            child: Center(
+              child: Icon(icon, color: accentColor, size: 22),
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 7),
           Text(
             title,
             textAlign: TextAlign.center,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: AppColors.slate900,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: AppColors.slate800,
+              height: 1.2,
             ),
           ),
         ],

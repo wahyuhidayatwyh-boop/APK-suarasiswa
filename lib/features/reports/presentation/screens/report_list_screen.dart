@@ -8,7 +8,6 @@ import 'package:suara_siswa/shared/models/report_model.dart';
 import 'package:suara_siswa/shared/utils/date_formatter.dart';
 import 'package:suara_siswa/shared/widgets/app_badge.dart';
 import 'package:suara_siswa/shared/widgets/empty_state_view.dart';
-import 'package:suara_siswa/shared/widgets/modern_card.dart';
 import 'package:suara_siswa/shared/widgets/suara_siswa_app_bar.dart';
 
 class ReportListScreen extends ConsumerStatefulWidget {
@@ -47,7 +46,7 @@ class _ReportListScreenState extends ConsumerState<ReportListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF6F7F6),
       appBar: const SuaraSiswaTopBar(),
       body: SafeArea(
         child: RefreshIndicator(
@@ -210,22 +209,31 @@ class _ReportListScreenState extends ConsumerState<ReportListScreen> {
                             : () => context.push('/student/create-report'),
                       )
                     else
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: reports.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final item = reports[index];
-                          final isBullying = item.type == ReportType.bullying ||
-                              item.category.toLowerCase().contains('bully');
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.04),
+                              blurRadius: 14,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Column(
+                          children: List.generate(reports.length, (index) {
+                            final item = reports[index];
+                            final isBullying = item.type == ReportType.bullying ||
+                                item.category.toLowerCase().contains('bully');
 
-                          return _buildModernReportCard(
-                            item: item,
-                            isBullying: isBullying,
-                          );
-                        },
+                            return _buildModernReportRow(
+                              item: item,
+                              isBullying: isBullying,
+                            );
+                          }),
+                        ),
                       ),
 
                     // Spacing to keep content cleanly above the floating bottom navigation bar
@@ -271,7 +279,7 @@ class _ReportListScreenState extends ConsumerState<ReportListScreen> {
     );
   }
 
-  Widget _buildModernReportCard({
+  Widget _buildModernReportRow({
     required ReportModel item,
     required bool isBullying,
   }) {
@@ -280,151 +288,120 @@ class _ReportListScreenState extends ConsumerState<ReportListScreen> {
         ? const Color(0xFFDC2626)
         : item.type == ReportType.konseling
             ? const Color(0xFF059669)
-            : const Color(0xFF2563EB);
+            : item.type == ReportType.kritikSaran
+                ? const Color(0xFF7C3AED)
+                : const Color(0xFF2563EB);
 
-    return ModernCard(
-      borderRadius: 18,
-      padding: const EdgeInsets.all(14),
+    return InkWell(
       onTap: () => context.push('$routePrefix/reports/${item.id}'),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Thumbnail or Category squircle icon
-          if (item.attachmentUrls.isNotEmpty)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                item.attachmentUrls.first,
-                width: 52,
-                height: 52,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: accentColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (item.attachmentUrls.isNotEmpty)
+              ClipOval(
+                child: Image.network(
+                  item.attachmentUrls.first,
+                  width: 40,
+                  height: 40,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: accentColor.withOpacity(0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.assignment_outlined,
+                        color: accentColor, size: 18),
                   ),
-                  child: Icon(Icons.assignment_outlined,
-                      color: accentColor, size: 22),
+                ),
+              )
+            else
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: accentColor.withOpacity(0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  isBullying
+                      ? Icons.shield_rounded
+                      : item.type == ReportType.konseling
+                          ? Icons.volunteer_activism_rounded
+                          : item.type == ReportType.kritikSaran
+                              ? Icons.chat_bubble_outline_rounded
+                              : Icons.lightbulb_rounded,
+                  color: accentColor,
+                  size: 18,
                 ),
               ),
-            )
-          else
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: accentColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                isBullying
-                    ? Icons.shield_rounded
-                    : item.type == ReportType.konseling
-                        ? Icons.volunteer_activism_rounded
-                        : Icons.assignment_outlined,
-                color: accentColor,
-                size: 22,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.category.isNotEmpty
+                        ? item.category
+                        : item.type.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.slate900,
+                      height: 1.25,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    item.description.isNotEmpty
+                        ? item.description
+                        : (widget.isCounselor
+                            ? '${item.studentName ?? "Siswa"} (${item.className ?? "-"})'
+                            : 'Guru BK Sekolah'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.slate500,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
               ),
             ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        item.category.isNotEmpty
-                            ? item.category
-                            : item.type.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: accentColor,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    AppBadge.status(item.status),
-                    const SizedBox(width: 4),
-                    InkWell(
-                      onTap: () => _confirmDeleteReport(item),
-                      borderRadius: BorderRadius.circular(12),
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(Icons.close_rounded,
-                            size: 16, color: AppColors.slate400),
-                      ),
-                    ),
-                  ],
-                ),
+                AppBadge.statusIcon(item.status),
                 const SizedBox(height: 4),
                 Text(
-                  item.description.isNotEmpty
-                      ? item.description
-                      : 'Laporan Pengaduan',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  AppDateFormatter.formatShort(item.createdAt),
                   style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.slate900,
-                    height: 1.3,
+                    fontSize: 10,
+                    color: AppColors.slate400,
+                    fontWeight: FontWeight.w500,
                   ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Text(
-                      '#${item.reportCode}',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.slate400,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    const Text('•', style: TextStyle(color: AppColors.slate300, fontSize: 10)),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        widget.isCounselor
-                            ? '${item.studentName ?? "Siswa"} (${item.className ?? "-"})'
-                            : 'Guru BK Sekolah',
-                        style: const TextStyle(
-                          fontSize: 10.5,
-                          color: AppColors.slate500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(Icons.access_time_rounded, size: 11, color: AppColors.slate400),
-                    const SizedBox(width: 4),
-                    Text(
-                      AppDateFormatter.formatDateTimeWibSingleLine(item.createdAt),
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        color: AppColors.slate500,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(width: 2),
+            InkWell(
+              onTap: () => _confirmDeleteReport(item),
+              borderRadius: BorderRadius.circular(8),
+              child: const Padding(
+                padding: EdgeInsets.all(4),
+                child: Icon(Icons.close_rounded,
+                    size: 15, color: AppColors.slate400),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -439,7 +416,7 @@ class _ReportListScreenState extends ConsumerState<ReportListScreen> {
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         content: Text(
-          'Laporan #${item.reportCode} akan dihapus dari riwayat Anda.',
+          'Laporan "${item.category.isNotEmpty ? item.category : item.type.label}" akan dihapus dari riwayat Anda.',
           style: const TextStyle(fontSize: 13, color: AppColors.slate600),
         ),
         actions: [

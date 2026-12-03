@@ -20,52 +20,12 @@ class GoogleLoginScreen extends ConsumerStatefulWidget {
 class _GoogleLoginScreenState extends ConsumerState<GoogleLoginScreen> {
   bool _isLoading = false;
 
-  /// Ubah ke `false` (atau hapus) jika sudah selesai mengecek tampilan desain.
-  static const bool _showDemoButtons = true;
-
   final GoogleSignIn _googleSignIn = GoogleSignIn(
     clientId: kIsWeb
         ? '723964448592-s3qqu5jhj2bmb8vpc1n5ahg9cbh2gm11.apps.googleusercontent.com'
         : null,
     scopes: ['email', 'profile'],
   );
-
-  // ─── Mode Demo / Pratinjau Desain Tanpa Google OAuth ─────────────────────
-  Future<void> _loginAsDemo({required bool isCounselor}) async {
-    setState(() => _isLoading = true);
-    try {
-      final name = isCounselor ? 'Dra. Rahmawati, M.Pd' : 'Budi Prakoso';
-      final email = isCounselor
-          ? 'counselor.demo@suarasiswa.id'
-          : 'student.demo@suarasiswa.id';
-      final uid = isCounselor ? 'demo_counselor_999' : 'demo_student_999';
-
-      final success = await ref.read(authControllerProvider.notifier).loginWithGoogle(
-            googleUid: uid,
-            email: email,
-            name: name,
-          );
-
-      if (!mounted) return;
-      setState(() => _isLoading = false);
-
-      if (success) {
-        final authState = ref.read(authControllerProvider);
-        if (authState.membership != null) {
-          context.go(authState.isCounselor ? '/counselor' : '/student');
-        } else {
-          context.go(isCounselor ? '/counselor' : '/student');
-        }
-      } else {
-        context.go(isCounselor ? '/counselor' : '/student');
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-        context.go(isCounselor ? '/counselor' : '/student');
-      }
-    }
-  }
 
   // ─── Direct Login Processing ──────────────────────────────────────────────
   Future<void> _processLoginWithGoogle({
@@ -225,7 +185,7 @@ class _GoogleLoginScreenState extends ConsumerState<GoogleLoginScreen> {
               style: TextStyle(
                 color: AppColors.slate900,
                 fontWeight: FontWeight.w700,
-                fontSize: 16,
+                fontSize: 14,
               ),
             ),
           ],
@@ -245,16 +205,16 @@ class _GoogleLoginScreenState extends ConsumerState<GoogleLoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
 
                       // Clean Brand Icon Surface
                       Center(
                         child: Container(
-                          width: 80,
-                          height: 80,
+                          width: 64,
+                          height: 64,
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: AppColors.borderStrong,
                               width: 1,
@@ -262,15 +222,15 @@ class _GoogleLoginScreenState extends ConsumerState<GoogleLoginScreen> {
                             boxShadow: [
                               BoxShadow(
                                 color: AppColors.slate900.withOpacity(0.04),
-                                blurRadius: 16,
+                                blurRadius: 14,
                                 offset: const Offset(0, 4),
                               ),
                             ],
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(16),
                             child: Padding(
-                              padding: const EdgeInsets.all(15),
+                              padding: const EdgeInsets.all(12),
                               child: Image.asset(
                                 'assets/images/logo.png',
                                 fit: BoxFit.contain,
@@ -279,155 +239,78 @@ class _GoogleLoginScreenState extends ConsumerState<GoogleLoginScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 18),
 
                       // Title & Empathetic Subtitle
                       const Text(
                         'Masuk ke SuaraSiswa',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 24,
+                          fontSize: 18.5,
                           fontWeight: FontWeight.w800,
                           color: AppColors.slate900,
-                          letterSpacing: -0.5,
+                          letterSpacing: -0.4,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       const Text(
-                        'Gunakan akun Google Anda untuk mengakses ruang sekolah. Data laporan dan aspirasi Anda dirahasiakan dan ditangani oleh pihak berwenang.',
+                        'Masuk dengan akun Google untuk mengakses ruang sekolah Anda.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 11.5,
                           color: AppColors.slate600,
-                          height: 1.45,
+                          height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 24),
 
                       // Google Sign-In Action
                       _OfficialGoogleButton(
                         isLoading: _isLoading,
                         onPressed: _isLoading ? null : _signInWithGoogle,
                       ),
-
-                      // Mode Pratinjau Desain (Bypass untuk cek tampilan UI)
-                      if (_showDemoButtons) ...[
-                        const SizedBox(height: 18),
-                        Row(
-                          children: [
-                            const Expanded(child: Divider(color: AppColors.border)),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
-                              child: Text(
-                                'ATAU CEK PRATINJAU DESAIN',
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.slate400,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ),
-                            const Expanded(child: Divider(color: AppColors.border)),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  side: const BorderSide(color: Color(0xFF93C5FD)),
-                                  backgroundColor: const Color(0xFFEFF6FF),
-                                ),
-                                icon: const Icon(Icons.school_outlined, size: 16, color: Color(0xFF2563EB)),
-                                label: const Text(
-                                  'Tampilan Siswa',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF1E40AF),
-                                  ),
-                                ),
-                                onPressed: _isLoading ? null : () => _loginAsDemo(isCounselor: false),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  side: const BorderSide(color: Color(0xFFFECACA)),
-                                  backgroundColor: const Color(0xFFFEF2F2),
-                                ),
-                                icon: const Icon(Icons.psychology_outlined, size: 16, color: AppColors.primary),
-                                label: const Text(
-                                  'Tampilan Guru BK',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                                onPressed: _isLoading ? null : () => _loginAsDemo(isCounselor: true),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 24),
 
                       // Trust Guarantees
                       const Text(
                         'Jaminan Keamanan & Privasi',
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 11.5,
                           fontWeight: FontWeight.w700,
                           color: AppColors.slate800,
-                          letterSpacing: -0.2,
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 10),
 
                       const _TrustItem(
                         icon: Icons.lock_outline_rounded,
                         title: 'Kerahasiaan Terjaga',
-                        subtitle:
-                            'Laporan terlindungi dan hanya dapat ditindaklanjuti oleh Guru BK resmi sekolah.',
+                        subtitle: 'Hanya diakses Guru BK resmi sekolah.',
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       const _TrustItem(
                         icon: Icons.visibility_off_outlined,
                         title: 'Dukungan Anonimitas',
-                        subtitle:
-                            'Siswa dapat menyampaikan aspirasi tanpa menampilkan identitas publik.',
+                        subtitle: 'Bisa melapor tanpa menampilkan identitas publik.',
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       const _TrustItem(
                         icon: Icons.domain_verification_outlined,
-                        title: 'Terhubung ke Sekolah Resmi',
-                        subtitle:
-                            'Setiap ruang sekolah dikelola secara mandiri oleh tim pendidik sekolah bersangkutan.',
+                        title: 'Ruang Sekolah Resmi',
+                        subtitle: 'Dikelola langsung oleh tim Guru BK sekolah.',
                       ),
 
                       const Spacer(),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 20),
 
                       // Legal Footer
                       const Text(
-                        'Dengan masuk, Anda menyetujui Ketentuan Layanan serta Kebijakan Privasi SuaraSiswa.',
+                        'Dengan masuk, Anda menyetujui Ketentuan & Kebijakan Privasi.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 10,
                           color: AppColors.slate400,
-                          height: 1.4,
+                          height: 1.35,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -454,7 +337,7 @@ class _OfficialGoogleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 50,
+      height: 46,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
@@ -469,8 +352,8 @@ class _OfficialGoogleButton extends StatelessWidget {
         ),
         child: isLoading
             ? const SizedBox(
-                width: 22,
-                height: 22,
+                width: 20,
+                height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.2,
                   valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
@@ -479,13 +362,13 @@ class _OfficialGoogleButton extends StatelessWidget {
             : const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  GoogleLogo(size: 20),
-                  SizedBox(width: 12),
+                  GoogleLogo(size: 18),
+                  SizedBox(width: 10),
                   Text(
                     'Lanjutkan dengan Google',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                      fontSize: 13.5,
                       color: AppColors.slate900,
                     ),
                   ),
@@ -511,18 +394,18 @@ class _TrustItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          width: 34,
-          height: 34,
+          width: 28,
+          height: 28,
           decoration: BoxDecoration(
             color: AppColors.slate100,
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, size: 18, color: AppColors.slate700),
+          child: Icon(icon, size: 15, color: AppColors.slate700),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -530,18 +413,18 @@ class _TrustItem extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   color: AppColors.slate800,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 1),
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 10.5,
                   color: AppColors.slate600,
-                  height: 1.35,
+                  height: 1.3,
                 ),
               ),
             ],
@@ -662,39 +545,37 @@ class _RoleSelectionSheet extends StatelessWidget {
           const Text(
             'Lanjutkan Sebagai',
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 15.5,
               fontWeight: FontWeight.w800,
               color: AppColors.slate900,
-              letterSpacing: -0.4,
+              letterSpacing: -0.3,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 3),
           const Text(
-            'Pilih peran Anda untuk mengatur ruang sekolah dan akses layanan:',
+            'Pilih peran Anda untuk mengatur akses layanan:',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 11.5,
               color: AppColors.slate600,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
           // Role 1: Siswa
           _SelectableRoleCard(
             title: 'Siswa / Peserta Didik',
-            description:
-                'Sampaikan pengaduan, kritik, saran, serta aspirasi sekolah secara aman dan rahasia.',
+            description: 'Kirim pengaduan & aspirasi secara rahasia.',
             icon: Icons.school_outlined,
             accentColor: const Color(0xFF2563EB),
             backgroundColor: const Color(0xFFEFF6FF),
             onTap: () => onSelectRole('student'),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           // Role 2: Guru BK
           _SelectableRoleCard(
             title: 'Guru BK / Konselor',
-            description:
-                'Buat atau kelola ruang sekolah, verifikasi kelas, dan tangani aspirasi maupun laporan siswa.',
+            description: 'Kelola ruang sekolah & tindak lanjuti laporan.',
             icon: Icons.supervisor_account_outlined,
             accentColor: AppColors.primary,
             backgroundColor: AppColors.lightRed,
@@ -731,25 +612,25 @@ class _SelectableRoleCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.borderStrong),
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
                   color: backgroundColor,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: accentColor, size: 22),
+                child: Icon(icon, color: accentColor, size: 19),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -757,31 +638,28 @@ class _SelectableRoleCard extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontSize: 14.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: AppColors.slate900,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       description,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         color: AppColors.slate600,
-                        height: 1.4,
+                        height: 1.35,
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              const Padding(
-                padding: EdgeInsets.only(top: 10),
-                child: Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  size: 14,
-                  color: AppColors.slate400,
-                ),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 13,
+                color: AppColors.slate400,
               ),
             ],
           ),

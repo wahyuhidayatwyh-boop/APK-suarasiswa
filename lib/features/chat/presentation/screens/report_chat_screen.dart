@@ -236,10 +236,11 @@ class _ReportChatScreenState extends ConsumerState<ReportChatScreen> {
     final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF6F7F6),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF6F7F6),
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,13 +248,15 @@ class _ReportChatScreenState extends ConsumerState<ReportChatScreen> {
             const Text(
               'Chat Privat Konseling',
               style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
                 color: AppColors.slate900,
               ),
             ),
             Text(
-              'Laporan ID: ${widget.reportId}',
+              authState.isCounselor
+                  ? 'Komunikasi rahasia dengan siswa'
+                  : 'Komunikasi rahasia dengan Guru BK',
               style: const TextStyle(
                 fontSize: 11,
                 color: AppColors.slate500,
@@ -270,31 +273,26 @@ class _ReportChatScreenState extends ConsumerState<ReportChatScreen> {
             onPressed: _refreshMessages,
           ),
         ],
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
-        ),
       ),
       body: Column(
         children: [
-          // Security / Privacy notice banner
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            color: const Color(0xFFFEF2F2),
-            child: const Row(
+          // Security / Privacy notice inline on background
+          const Padding(
+            padding: EdgeInsets.fromLTRB(18, 2, 18, 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.lock_rounded, size: 14, color: AppColors.primary),
-                SizedBox(width: 8),
-                Expanded(
+                Icon(Icons.lock_outline_rounded, size: 13, color: AppColors.slate500),
+                SizedBox(width: 6),
+                Flexible(
                   child: Text(
-                    'Pesan terenkripsi dan hanya dapat dibaca oleh Anda & Guru BK.',
+                    'Pesan rahasia • Hanya dibaca Anda & Guru BK',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
-                      color: AppColors.darkRed,
-                      fontWeight: FontWeight.w600,
+                      color: AppColors.slate500,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
@@ -417,28 +415,28 @@ class _ReportChatScreenState extends ConsumerState<ReportChatScreen> {
                           alignment:
                               isMe ? Alignment.centerRight : Alignment.centerLeft,
                           child: Container(
-                            margin: const EdgeInsets.only(bottom: 12),
+                            margin: const EdgeInsets.only(bottom: 10),
                             constraints: BoxConstraints(
                               maxWidth: MediaQuery.of(context).size.width * 0.76,
                             ),
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 13,
+                              vertical: 10,
+                            ),
                             decoration: BoxDecoration(
                               gradient: isMe ? AppColors.primaryGradient : null,
                               color: isMe ? null : Colors.white,
                               borderRadius: BorderRadius.only(
-                                topLeft: const Radius.circular(18),
-                                topRight: const Radius.circular(18),
-                                bottomLeft: Radius.circular(isMe ? 18 : 4),
-                                bottomRight: Radius.circular(isMe ? 4 : 18),
+                                topLeft: const Radius.circular(16),
+                                topRight: const Radius.circular(16),
+                                bottomLeft: Radius.circular(isMe ? 16 : 4),
+                                bottomRight: Radius.circular(isMe ? 4 : 16),
                               ),
-                              border: isMe
-                                  ? null
-                                  : Border.all(color: const Color(0xFFE2E8F0)),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black.withOpacity(0.04),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 1),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 2),
                                 ),
                               ],
                             ),
@@ -457,7 +455,7 @@ class _ReportChatScreenState extends ConsumerState<ReportChatScreen> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: 11,
+                                          fontSize: 10.5,
                                           fontWeight: FontWeight.w700,
                                           color: isMe
                                               ? Colors.white.withOpacity(0.9)
@@ -490,7 +488,7 @@ class _ReportChatScreenState extends ConsumerState<ReportChatScreen> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 6),
+                                const SizedBox(height: 5),
 
                                 // Photo Attachment if any
                                 if (hasPhoto) ...[
@@ -518,7 +516,7 @@ class _ReportChatScreenState extends ConsumerState<ReportChatScreen> {
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 6),
+                                  const SizedBox(height: 5),
                                 ],
 
                                 // Message text with word wrapping
@@ -529,9 +527,9 @@ class _ReportChatScreenState extends ConsumerState<ReportChatScreen> {
                                     msg.message,
                                     softWrap: true,
                                     style: TextStyle(
-                                      fontSize: 13.5,
+                                      fontSize: 13,
                                       color: isMe ? Colors.white : AppColors.slate900,
-                                      height: 1.45,
+                                      height: 1.4,
                                     ),
                                   ),
                                 const SizedBox(height: 4),
@@ -590,16 +588,27 @@ class _ReportChatScreenState extends ConsumerState<ReportChatScreen> {
           // Photo preview before sending
           if (_selectedPhotoUrl != null)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              color: Colors.white,
+              margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
               child: Row(
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: Image.network(
                       _selectedPhotoUrl!,
-                      width: 52,
-                      height: 52,
+                      width: 44,
+                      height: 44,
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -612,81 +621,128 @@ class _ReportChatScreenState extends ConsumerState<ReportChatScreen> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close_rounded,
-                        color: AppColors.primary, size: 20),
+                        color: AppColors.primary, size: 19),
                     onPressed: () => setState(() => _selectedPhotoUrl = null),
                   ),
                 ],
               ),
             ),
 
-          // Message Input Field
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
-            ),
-            child: SafeArea(
-              child: Row(
-                children: [
-                  // Photo picker button
-                  IconButton(
-                    onPressed: _isSending ? null : _showAttachmentPicker,
-                    icon: const Icon(Icons.camera_alt_outlined,
-                        color: AppColors.primary, size: 24),
-                    tooltip: 'Kirim Foto / Kamera',
-                  ),
-
-                  // Text input
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+          // Message Input Composer Bar
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(26),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 14,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    // Photo picker button
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: _isSending ? null : _showAttachmentPicker,
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.camera_alt_outlined,
+                            color: AppColors.primary,
+                            size: 19,
+                          ),
+                        ),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                    ),
+                    const SizedBox(width: 6),
+
+                    // Text input (bypass global AppTheme fill/border)
+                    Expanded(
                       child: TextField(
                         controller: _messageController,
+                        minLines: 1,
+                        maxLines: 4,
+                        textCapitalization: TextCapitalization.sentences,
+                        textInputAction: TextInputAction.send,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.slate900,
+                          height: 1.35,
+                        ),
                         decoration: const InputDecoration(
                           hintText: 'Tulis pesan rahasia...',
                           hintStyle: TextStyle(
-                              color: AppColors.slate400, fontSize: 13),
+                            color: AppColors.slate400,
+                            fontSize: 13,
+                          ),
+                          filled: false,
+                          fillColor: Colors.transparent,
+                          isDense: true,
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(vertical: 10),
+                          disabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 10,
+                          ),
                         ),
                         onSubmitted: (_) => _handleSend(),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                    const SizedBox(width: 6),
 
-                  // Send button
-                  InkWell(
-                    onTap: _isSending ? null : _handleSend,
-                    borderRadius: BorderRadius.circular(24),
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
+                    // Send button
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: _isSending ? null : _handleSend,
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: _isSending
+                              ? const SizedBox(
+                                  width: 17,
+                                  height: 17,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.send_rounded,
+                                  size: 17,
+                                  color: Colors.white,
+                                ),
+                        ),
                       ),
-                      child: _isSending
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.send_rounded,
-                              size: 18, color: Colors.white),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

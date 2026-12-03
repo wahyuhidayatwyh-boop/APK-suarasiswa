@@ -23,20 +23,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   final List<Map<String, String>> _slides = const [
     {
       'title': 'Perundungan Bukan Candaan',
-      'desc':
-          'Tindakan yang menyakiti sesama meninggalkan bekas nyata. Mari bangun kebiasaan saling menjaga di lingkungan sekolah.',
+      'desc': 'Bangun lingkungan sekolah yang saling menjaga dan menghargai.',
       'image': 'assets/images/onb1.png',
     },
     {
       'title': 'Kamu Tidak Pernah Sendiri',
-      'desc':
-          'Ceritakan apa yang kamu alami tanpa rasa takut. Guru BK siap mendengarkan, melindungi, dan mendampingi langkahmu.',
+      'desc': 'Guru BK siap mendengar, melindungi, dan mendampingi kamu.',
       'image': 'assets/images/onb2.png',
     },
     {
       'title': 'Setiap Suara Sangat Berarti',
-      'desc':
-          'Keberanianmu melapor dan bersuara adalah awal terciptanya sekolah yang aman, inklusif, dan ramah bagi semua.',
+      'desc': 'Berani melapor adalah langkah awal sekolah yang aman untuk semua.',
       'image': 'assets/images/onb3.png',
     },
   ];
@@ -108,7 +105,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w700,
-                fontSize: 15,
+                fontSize: 13.5,
               ),
             ),
           ],
@@ -122,7 +119,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
-                  fontSize: 14,
+                  fontSize: 12.5,
                 ),
               ),
             ),
@@ -204,25 +201,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                         _slides[_currentPage]['title']!,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 26,
+                          fontSize: 20,
                           fontWeight: FontWeight.w800,
                           height: 1.25,
-                          letterSpacing: -0.5,
+                          letterSpacing: -0.4,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 6),
 
                       // Slide Description
                       Text(
                         _slides[_currentPage]['desc']!,
                         style: TextStyle(
                           color: Colors.white.withOpacity(0.82),
-                          fontSize: 14,
-                          height: 1.5,
+                          fontSize: 12,
+                          height: 1.45,
                           fontWeight: FontWeight.w400,
                         ),
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 22),
 
                       // Indicators & Counter Row
                       Row(
@@ -233,8 +230,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                               duration: const Duration(milliseconds: 250),
                               curve: Curves.easeInOut,
                               margin: const EdgeInsets.only(right: 6),
-                              width: isActive ? 24 : 7,
-                              height: 7,
+                              width: isActive ? 22 : 6,
+                              height: 6,
                               decoration: BoxDecoration(
                                 color: isActive
                                     ? AppColors.primary
@@ -248,18 +245,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                             '${_currentPage + 1} / ${_slides.length}',
                             style: TextStyle(
                               color: Colors.white.withOpacity(0.55),
-                              fontSize: 12,
+                              fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 20),
 
                       // Primary Navigation Action
                       SizedBox(
                         width: double.infinity,
-                        height: 48,
+                        height: 46,
                         child: ElevatedButton(
                           onPressed: () {
                             if (_currentPage < _slides.length - 1) {
@@ -285,12 +282,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                                 : 'Lanjut',
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
-                              fontSize: 15,
+                              fontSize: 13.5,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
 
                       // Secondary Shortcut
                       Center(
@@ -300,9 +297,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                             foregroundColor: Colors.white.withOpacity(0.75),
                           ),
                           child: const Text(
-                            'Sudah memiliki akun? Masuk langsung',
+                            'Sudah punya akun? Masuk',
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 11.5,
                               fontWeight: FontWeight.w500,
                             ),
                           ),

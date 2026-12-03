@@ -13,7 +13,6 @@ import 'package:suara_siswa/shared/utils/date_formatter.dart';
 import 'package:suara_siswa/shared/widgets/app_badge.dart';
 import 'package:suara_siswa/shared/widgets/modern_card.dart';
 import 'package:suara_siswa/shared/widgets/section_header.dart';
-import 'package:suara_siswa/shared/widgets/stat_card.dart';
 import 'package:suara_siswa/shared/widgets/suara_siswa_app_bar.dart';
 import 'package:suara_siswa/features/classes/presentation/widgets/select_class_modal.dart';
 
@@ -106,7 +105,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
             : '2026-0001');
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF6F7F6),
       appBar: const SuaraSiswaTopBar(),
       body: SafeArea(
         child: RefreshIndicator(
@@ -183,82 +182,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ─── 2. Kartu Perlindungan Siswa ──────────────────────────────
-                _buildCrimsonStudentCard(
-                  studentName: studentName,
-                  schoolName: schoolName,
-                  className: className,
-                  hasClass: hasClass,
-                  nisn: nisn,
-                  isIdVisible: _isIdVisible,
-                  onToggleIdVisibility: _toggleIdVisibility,
-                  onSelectClass: () => showSelectClassModal(context, ref),
-                ),
-                const SizedBox(height: 20),
-
-                // ─── 3. Quick Action Grid ────────────────────────────────────
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildActionTile(
-                        icon: Icons.shield_rounded,
-                        accentColor: const Color(0xFFDC2626),
-                        title: 'Laporkan Bullying',
-                        subtitle: 'Pendampingan rahasia',
-                        onTap: () =>
-                            context.push('/student/create-report?type=BULLYING'),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _buildActionTile(
-                        icon: Icons.lightbulb_rounded,
-                        accentColor: const Color(0xFF2563EB),
-                        title: 'Aspirasi Siswa',
-                        subtitle: 'Ide kemajuan sekolah',
-                        onTap: () =>
-                            context.push('/student/create-report?type=ASPIRASI'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildActionTile(
-                        icon: Icons.chat_bubble_outline_rounded,
-                        accentColor: const Color(0xFF7C3AED),
-                        title: 'Kritik & Sarana',
-                        subtitle: 'Perbaikan fasilitas',
-                        onTap: () => context
-                            .push('/student/create-report?type=KRITIK_SARAN'),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _buildActionTile(
-                        icon: Icons.volunteer_activism_rounded,
-                        accentColor: const Color(0xFF059669),
-                        title: 'Konseling Privat',
-                        subtitle: 'Curhat ke Guru BK',
-                        onTap: () =>
-                            context.push('/student/create-report?type=KONSELING'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 22),
-
-                // ─── 4. Status Statistics ─────────────────────────────────────
-                SectionHeader(
-                  title: 'Status Pengaduan',
-                  subtitle: 'Pantau laporan yang sedang ditindaklanjuti',
-                  actionText: 'Lihat Semua',
-                  onAction: () => context.push('/student/reports?status=ALL'),
-                  padding: EdgeInsets.zero,
-                ),
-                const SizedBox(height: 12),
+                // ─── 2. Kartu Perlindungan Siswa (+ Status Pengaduan) ────────
                 FutureBuilder<ApiResponse<List<ReportModel>>>(
                   future: _reportsFuture,
                   builder: (context, snapshot) {
@@ -278,59 +202,242 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                             r.status == ReportStatus.closed)
                         .length;
 
-                    return GridView.count(
-                      crossAxisCount: 2,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      childAspectRatio: 1.25,
-                      children: [
-                        StatCard(
-                          title: 'Semua Laporan',
-                          value: '$total',
-                          icon: Icons.assignment_outlined,
-                          iconColor: AppColors.slate900,
-                          onTap: () =>
-                              context.push('/student/reports?status=ALL'),
-                        ),
-                        StatCard(
-                          title: 'Ditinjau',
-                          value: '$underReview',
-                          icon: Icons.visibility_outlined,
-                          iconColor: const Color(0xFFD97706),
-                          onTap: () => context
-                              .push('/student/reports?status=UNDER_REVIEW'),
-                        ),
-                        StatCard(
-                          title: 'Diproses',
-                          value: '$inProgress',
-                          icon: Icons.sync_rounded,
-                          iconColor: const Color(0xFF7C3AED),
-                          onTap: () => context
-                              .push('/student/reports?status=IN_PROGRESS'),
-                        ),
-                        StatCard(
-                          title: 'Selesai',
-                          value: '$resolved',
-                          icon: Icons.check_circle_outline_rounded,
-                          iconColor: const Color(0xFF059669),
-                          onTap: () => context
-                              .push('/student/reports?status=RESOLVED'),
-                        ),
-                      ],
+                    return _buildCrimsonStudentCard(
+                      studentName: studentName,
+                      schoolName: schoolName,
+                      className: className,
+                      hasClass: hasClass,
+                      nisn: nisn,
+                      isIdVisible: _isIdVisible,
+                      onToggleIdVisibility: _toggleIdVisibility,
+                      onSelectClass: () => showSelectClassModal(context, ref),
+                      totalCount: total,
+                      underReviewCount: underReview,
+                      inProgressCount: inProgress,
+                      resolvedCount: resolved,
                     );
                   },
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 18),
 
-                // ─── 5. Ruang Edukasi & Bimbingan BK ──────────────────────────
+                // ─── 3. Quick Action Icon Row (4 Fitur dengan Icon PNG) ──────
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _buildActionIconTile(
+                        imageAsset: 'assets/images/icon1.png',
+                        label: 'Anti\nBullying',
+                        onTap: () =>
+                            context.push('/student/create-report?type=BULLYING'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildActionIconTile(
+                        imageAsset: 'assets/images/icon2.png',
+                        label: 'Aspirasi\nSiswa',
+                        onTap: () =>
+                            context.push('/student/create-report?type=ASPIRASI'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildActionIconTile(
+                        imageAsset: 'assets/images/icon3.png',
+                        label: 'Kritik &\nSaran',
+                        onTap: () => context
+                            .push('/student/create-report?type=KRITIK_SARAN'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildActionIconTile(
+                        imageAsset: 'assets/images/icon4.png',
+                        label: 'Konseling\nPrivat',
+                        onTap: () => context
+                            .push('/student/create-report?type=KONSELING'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                // ─── 4. Laporan Terbaru Kamu (Di Atas Materi Edukasi) ────────
+                SectionHeader(
+                  title: 'Laporan Terbaru Kamu',
+                  subtitle: 'Riwayat pengaduan dan status terkini',
+                  actionText: 'Riwayat Lengkap',
+                  onAction: () => context.push('/student/reports'),
+                  padding: EdgeInsets.zero,
+                ),
+                const SizedBox(height: 10),
+                FutureBuilder<ApiResponse<List<ReportModel>>>(
+                  future: _reportsFuture,
+                  builder: (context, snapshot) {
+                    final reports = snapshot.data?.data ?? [];
+                    if (reports.isEmpty) {
+                      return ModernCard(
+                        borderRadius: 18,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 20),
+                        child: Center(
+                          child: Column(
+                            children: [
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.lightRed,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.inbox_outlined,
+                                    color: AppColors.primary, size: 20),
+                              ),
+                              const SizedBox(height: 10),
+                              const Text(
+                                'Belum Ada Laporan Dikirim',
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.slate800,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              const Text(
+                                'Setiap suara dan aduanmu dilindungi privasinya.',
+                                style: TextStyle(
+                                    fontSize: 11.5, color: AppColors.slate500),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    final recentReports = reports.take(4).toList();
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 14,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Column(
+                        children: List.generate(recentReports.length, (index) {
+                          final item = recentReports[index];
+                          final isBullying = item.type == ReportType.bullying ||
+                              item.category.toLowerCase().contains('bully');
+                          final accentColor = isBullying
+                              ? const Color(0xFFDC2626)
+                              : item.type == ReportType.konseling
+                                  ? const Color(0xFF059669)
+                                  : item.type == ReportType.kritikSaran
+                                      ? const Color(0xFF7C3AED)
+                                      : const Color(0xFF2563EB);
+
+                          return InkWell(
+                            onTap: () =>
+                                context.push('/student/reports/${item.id}'),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 10),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 38,
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      color: accentColor.withOpacity(0.12),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      isBullying
+                                          ? Icons.shield_rounded
+                                          : item.type == ReportType.konseling
+                                              ? Icons.volunteer_activism_rounded
+                                              : item.type ==
+                                                      ReportType.kritikSaran
+                                                  ? Icons
+                                                      .chat_bubble_outline_rounded
+                                                  : Icons.lightbulb_rounded,
+                                      size: 18,
+                                      color: accentColor,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          item.category.isNotEmpty
+                                              ? item.category
+                                              : item.type.label,
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.slate900,
+                                            height: 1.25,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          item.type.label,
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            color: AppColors.slate500,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      AppBadge.statusIcon(item.status),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        AppDateFormatter.formatShort(
+                                            item.createdAt),
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: AppColors.slate400,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 22),
+
+                // ─── 5. Ruang Edukasi & Bimbingan BK (Di Bawah Laporan) ──────
                 SectionHeader(
                   title: 'Materi Edukasi & Bimbingan BK',
                   subtitle: 'Panduan pencegahan bullying dan kesehatan mental',
                   padding: EdgeInsets.zero,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 FutureBuilder<ApiResponse<List<ContentModel>>>(
                   future: _educationFuture,
                   builder: (context, snapshot) {
@@ -339,7 +446,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                         height: 180,
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(18),
                           border: Border.all(color: AppColors.borderStrong),
                         ),
                         child: const Center(
@@ -352,8 +459,8 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                     final contents = snapshot.data?.data ?? [];
                     if (contents.isEmpty) {
                       return ModernCard(
-                        padding: const EdgeInsets.all(18),
-                        borderRadius: 16,
+                        padding: const EdgeInsets.all(16),
+                        borderRadius: 18,
                         child: Row(
                           children: [
                             Container(
@@ -363,7 +470,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: const Icon(Icons.menu_book_rounded,
-                                  color: Color(0xFF2563EB), size: 24),
+                                  color: Color(0xFF2563EB), size: 22),
                             ),
                             const SizedBox(width: 14),
                             const Expanded(
@@ -374,7 +481,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                     'Belum Ada Materi Edukasi',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w700,
-                                      fontSize: 14,
+                                      fontSize: 13.5,
                                       color: AppColors.slate900,
                                     ),
                                   ),
@@ -382,7 +489,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                   Text(
                                     'Guru BK akan segera membagikan panduan dan artikel bimbingan.',
                                     style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: 11.5,
                                       color: AppColors.slate500,
                                       height: 1.35,
                                     ),
@@ -416,12 +523,12 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                       context.push('/education/${item.id}'),
                                   child: Container(
                                     decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(16),
+                                      borderRadius: BorderRadius.circular(18),
                                       border: Border.all(
                                           color: AppColors.borderStrong),
                                     ),
                                     child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(16),
+                                      borderRadius: BorderRadius.circular(18),
                                       child: Stack(
                                         fit: StackFit.expand,
                                         children: [
@@ -443,15 +550,17 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                                 end: Alignment.bottomCenter,
                                                 colors: [
                                                   Colors.transparent,
-                                                  Colors.black.withOpacity(0.55),
-                                                  Colors.black.withOpacity(0.88),
+                                                  Colors.black
+                                                      .withOpacity(0.55),
+                                                  Colors.black
+                                                      .withOpacity(0.88),
                                                 ],
                                                 stops: const [0.0, 0.45, 1.0],
                                               ),
                                             ),
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.all(16),
+                                            padding: const EdgeInsets.all(14),
                                             child: Column(
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
@@ -464,7 +573,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                   style: const TextStyle(
-                                                    fontSize: 15,
+                                                    fontSize: 14.5,
                                                     fontWeight: FontWeight.w700,
                                                     color: Colors.white,
                                                     height: 1.3,
@@ -480,7 +589,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                                         overflow: TextOverflow
                                                             .ellipsis,
                                                         style: TextStyle(
-                                                          fontSize: 12,
+                                                          fontSize: 11.5,
                                                           color: Colors.white
                                                               .withOpacity(0.8),
                                                         ),
@@ -538,150 +647,6 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                     );
                   },
                 ),
-                const SizedBox(height: 24),
-
-                // ─── 6. Laporan Terbaru ──────────────────────────────────────
-                SectionHeader(
-                  title: 'Laporan Terbaru Kamu',
-                  subtitle: 'Riwayat pengaduan dan status terkini',
-                  actionText: 'Riwayat Lengkap',
-                  onAction: () => context.push('/student/reports'),
-                  padding: EdgeInsets.zero,
-                ),
-                const SizedBox(height: 12),
-                FutureBuilder<ApiResponse<List<ReportModel>>>(
-                  future: _reportsFuture,
-                  builder: (context, snapshot) {
-                    final reports = snapshot.data?.data ?? [];
-                    if (reports.isEmpty) {
-                      return ModernCard(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 24),
-                        child: Center(
-                          child: Column(
-                            children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.lightRed,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(Icons.inbox_outlined,
-                                    color: AppColors.primary, size: 22),
-                              ),
-                              const SizedBox(height: 12),
-                              const Text(
-                                'Belum Ada Laporan Dikirim',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.slate800,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              const Text(
-                                'Setiap suara dan aduanmu dilindungi privasinya.',
-                                style: TextStyle(
-                                    fontSize: 12, color: AppColors.slate500),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-
-                    final recentReports = reports.take(3).toList();
-                    return ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: recentReports.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final item = recentReports[index];
-                        final isBullying = item.type == ReportType.bullying ||
-                            item.category.toLowerCase().contains('bully');
-
-                        return ModernCard(
-                          borderRadius: 14,
-                          padding: const EdgeInsets.all(14),
-                          onTap: () =>
-                              context.push('/student/reports/${item.id}'),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        '#${item.reportCode}',
-                                        style: const TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: AppColors.primary,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      AppBadge.priority(item.priority),
-                                    ],
-                                  ),
-                                  AppBadge.status(item.status),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                item.category.isNotEmpty
-                                    ? item.category
-                                    : item.type.label,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.slate900,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 6),
-                              Row(
-                                children: [
-                                  Icon(
-                                    isBullying
-                                        ? Icons.shield_outlined
-                                        : Icons.support_agent_rounded,
-                                    size: 13,
-                                    color: AppColors.slate400,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  const Text(
-                                    'Guru BK Sekolah',
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      color: AppColors.slate500,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  Text(
-                                    AppDateFormatter.formatShort(item.createdAt),
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.slate400,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
                 const SizedBox(height: 96),
               ],
             ),
@@ -691,7 +656,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
     );
   }
 
-  // ─── Refined Student Identity Card ──────────────────────────────────────────
+  // ─── Refined Student Identity Card (with Status Pengaduan) ──────────────────
   Widget _buildCrimsonStudentCard({
     required String studentName,
     required String schoolName,
@@ -701,11 +666,15 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
     required bool isIdVisible,
     required VoidCallback onToggleIdVisibility,
     required VoidCallback onSelectClass,
+    required int totalCount,
+    required int underReviewCount,
+    required int inProgressCount,
+    required int resolvedCount,
   }) {
     return ModernCard(
       variant: ModernCardVariant.crimson,
       borderRadius: 18,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -716,7 +685,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                 'KARTU SISWA SUARASISWA',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.6,
                 ),
@@ -725,13 +694,13 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.18),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Text(
                   'TERVERIFIKASI',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 9.5,
+                    fontSize: 9,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
                   ),
@@ -739,7 +708,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
 
           // Student ID / NISN
           Row(
@@ -751,9 +720,9 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                     : 'NIS •••• •••• ${nisn.length >= 4 ? nisn.substring(nisn.length - 4) : nisn}',
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 16.5,
+                  fontSize: 15.5,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2,
+                  letterSpacing: 1.1,
                 ),
               ),
               const SizedBox(width: 8),
@@ -773,7 +742,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Name and Class
           Row(
@@ -789,7 +758,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                       'NAMA SISWA',
                       style: TextStyle(
                         color: Colors.white70,
-                        fontSize: 9.5,
+                        fontSize: 9,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.5,
                       ),
@@ -801,7 +770,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 14.5,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -818,7 +787,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                       'KELAS',
                       style: TextStyle(
                         color: Colors.white70,
-                        fontSize: 9.5,
+                        fontSize: 9,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.5,
                       ),
@@ -838,7 +807,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 13,
+                                  fontSize: 12.5,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -864,7 +833,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
                             '+ Pilih Kelas',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 11,
+                              fontSize: 10.5,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -875,55 +844,141 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 14),
+
+          // Status Pengaduan di dalam Kartu SuaraSiswa
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.14),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildCardStatusItem(
+                    label: 'Semua',
+                    value: '$totalCount',
+                    onTap: () => context.push('/student/reports?status=ALL'),
+                  ),
+                ),
+                Container(
+                    width: 1, height: 24, color: Colors.white.withOpacity(0.22)),
+                Expanded(
+                  child: _buildCardStatusItem(
+                    label: 'Ditinjau',
+                    value: '$underReviewCount',
+                    onTap: () =>
+                        context.push('/student/reports?status=UNDER_REVIEW'),
+                  ),
+                ),
+                Container(
+                    width: 1, height: 24, color: Colors.white.withOpacity(0.22)),
+                Expanded(
+                  child: _buildCardStatusItem(
+                    label: 'Diproses',
+                    value: '$inProgressCount',
+                    onTap: () =>
+                        context.push('/student/reports?status=IN_PROGRESS'),
+                  ),
+                ),
+                Container(
+                    width: 1, height: 24, color: Colors.white.withOpacity(0.22)),
+                Expanded(
+                  child: _buildCardStatusItem(
+                    label: 'Selesai',
+                    value: '$resolvedCount',
+                    onTap: () =>
+                        context.push('/student/reports?status=RESOLVED'),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
-  // ─── Clean Quick Action Tile ────────────────────────────────────────────────
-  Widget _buildActionTile({
-    required IconData icon,
-    required Color accentColor,
-    required String title,
-    required String subtitle,
+  Widget _buildCardStatusItem({
+    required String label,
+    required String value,
     required VoidCallback onTap,
   }) {
-    return ModernCard(
-      borderRadius: 14,
-      padding: const EdgeInsets.all(14),
+    return GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: accentColor.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: accentColor, size: 20),
-          ),
-          const SizedBox(height: 12),
           Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            value,
             style: const TextStyle(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              color: AppColors.slate900,
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              height: 1.1,
             ),
           ),
           const SizedBox(height: 2),
           Text(
-            subtitle,
+            label,
             maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white.withOpacity(0.85),
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── Compact Quick Action Icon Tile (Custom Asset Icons) ───────────────────
+  Widget _buildActionIconTile({
+    required String imageAsset,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 58,
+            height: 54,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Image.asset(
+              imageAsset,
+              fit: BoxFit.contain,
+            ),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 11,
-              fontWeight: FontWeight.w400,
-              color: AppColors.slate500,
+              fontWeight: FontWeight.w600,
+              color: AppColors.slate800,
+              height: 1.2,
             ),
           ),
         ],

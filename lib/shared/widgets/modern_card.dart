@@ -27,7 +27,7 @@ class ModernCard extends StatefulWidget {
     this.variant = ModernCardVariant.elevated,
     this.padding,
     this.margin,
-    this.borderRadius = 16,
+    this.borderRadius = 18,
     this.onTap,
     this.customBorder,
     this.width,

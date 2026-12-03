@@ -90,9 +90,19 @@ class _CounselorInvitesScreenState extends ConsumerState<CounselorInvitesScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFFF6F7F6),
       appBar: AppBar(
-        title: const Text('Undangan Rekan Guru BK'),
+        backgroundColor: const Color(0xFFF6F7F6),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: const Text(
+          'Undangan Rekan Guru BK',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: AppColors.slate900,
+          ),
+        ),
       ),
       body: SafeArea(
         child: RefreshIndicator(
@@ -100,37 +110,32 @@ class _CounselorInvitesScreenState extends ConsumerState<CounselorInvitesScreen>
           onRefresh: _loadData,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Info Card
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.purpleLight,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.purpleBorder),
-                  ),
-                  child: const Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.shield_outlined, color: AppColors.purple, size: 20),
-                      SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Kode undangan ini khusus untuk rekan Guru BK yang bertugas di sekolah Anda. Hanya Guru BK yang memiliki kode ini yang dapat mengakses laporan sekolah.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textPrimary,
-                            height: 1.45,
-                          ),
+                // Info inline langsung di background tanpa kotak border
+                const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(top: 1),
+                      child: Icon(Icons.shield_outlined, color: AppColors.slate500, size: 17),
+                    ),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Kode undangan khusus untuk rekan Guru BK sekolah Anda agar dapat mengakses laporan sekolah.',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: AppColors.slate500,
+                          height: 1.4,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 // Generate Button
                 AppButton(
@@ -138,161 +143,215 @@ class _CounselorInvitesScreenState extends ConsumerState<CounselorInvitesScreen>
                   icon: const Icon(Icons.add, size: 18),
                   onPressed: _isGenerating ? null : _generateNewInvite,
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 22),
 
                 // Active Invitations
                 const Text(
                   'Kode Undangan Aktif',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.slate900,
+                  ),
                 ),
-                const SizedBox(height: 12),
-                if (_isLoading)
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
-                      child: CircularProgressIndicator(color: AppColors.primary),
-                    ),
-                  )
-                else if (_invites.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: const Text(
-                      'Belum ada kode undangan aktif. Tekan tombol di atas untuk membuat kode.',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                      textAlign: TextAlign.center,
-                    ),
-                  )
-                else
-                  ..._invites.map((inv) {
-                    final code = inv['code'] as String? ?? '-';
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.border),
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 14,
+                        offset: const Offset(0, 3),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                code,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.primary,
-                                  letterSpacing: 1.1,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              const Text(
-                                'Status: AKTIF • Berlaku 7 hari',
-                                style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
-                              ),
-                            ],
+                    ],
+                  ),
+                  child: _isLoading
+                      ? const Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Center(
+                            child: CircularProgressIndicator(color: AppColors.primary),
                           ),
-                          IconButton(
-                            onPressed: () {
-                              Clipboard.setData(ClipboardData(text: code));
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Kode undangan disalin!'),
-                                  duration: Duration(seconds: 1),
-                                ),
-                              );
-                            },
-                            icon: const Icon(Icons.copy_rounded, color: AppColors.primary),
-                            tooltip: 'Salin Kode',
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-                const SizedBox(height: 24),
+                        )
+                      : _invites.isEmpty
+                          ? const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+                              child: Text(
+                                'Belum ada kode undangan aktif. Tekan tombol di atas untuk membuat kode.',
+                                style: TextStyle(fontSize: 12, color: AppColors.slate500),
+                                textAlign: TextAlign.center,
+                              ),
+                            )
+                          : Column(
+                              children: _invites.map((inv) {
+                                final code = inv['code'] as String? ?? '-';
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 36,
+                                        height: 36,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primary.withOpacity(0.1),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.vpn_key_outlined,
+                                          color: AppColors.primary,
+                                          size: 17,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 11),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              code,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 13.5,
+                                                fontWeight: FontWeight.w800,
+                                                color: AppColors.primary,
+                                                letterSpacing: 0.8,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            const Text(
+                                              'Status: Aktif • Berlaku 7 hari',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: AppColors.slate500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      IconButton(
+                                        onPressed: () {
+                                          Clipboard.setData(ClipboardData(text: code));
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(
+                                              content: Text('Kode undangan disalin!'),
+                                              duration: Duration(seconds: 1),
+                                            ),
+                                          );
+                                        },
+                                        icon: const Icon(
+                                          Icons.copy_rounded,
+                                          size: 18,
+                                          color: AppColors.primary,
+                                        ),
+                                        tooltip: 'Salin Kode',
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                ),
+                const SizedBox(height: 22),
 
                 // Active Counselors List
                 const Text(
                   'Guru BK Terdaftar di Sekolah Ini',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.slate900,
+                  ),
                 ),
-                const SizedBox(height: 12),
-                if (!_isLoading && _activeCounselors.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: const Text(
-                      'Belum ada data Guru BK lain yang terdaftar.',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                      textAlign: TextAlign.center,
-                    ),
-                  )
-                else
-                  ..._activeCounselors.map((c) {
-                    final name = c['name'] as String? ?? 'Guru BK';
-                    final nip = c['employee_id'] as String? ?? '-';
-                    final isOwner = c['is_owner'] == 1 || c['is_owner'] == true;
-                    final role = isOwner ? 'Penanggung Jawab (Owner)' : 'Guru BK Anggota';
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 14,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: !_isLoading && _activeCounselors.isEmpty
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+                          child: Text(
+                            'Belum ada data Guru BK lain yang terdaftar.',
+                            style: TextStyle(fontSize: 12, color: AppColors.slate500),
+                            textAlign: TextAlign.center,
+                          ),
+                        )
+                      : Column(
+                          children: _activeCounselors.map((c) {
+                            final name = c['name'] as String? ?? 'Guru BK';
+                            final nip = c['employee_id'] as String? ?? '-';
+                            final isOwner = c['is_owner'] == 1 || c['is_owner'] == true;
+                            final role = isOwner ? 'Penanggung Jawab' : 'Guru BK';
 
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            backgroundColor: AppColors.lightRed,
-                            child: Text(
-                              name.isNotEmpty ? name[0].toUpperCase() : 'G',
-                              style: const TextStyle(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  name,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary.withOpacity(0.1),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      name.isNotEmpty ? name[0].toUpperCase() : 'G',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'NIP: $nip • $role',
-                                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
+                                  const SizedBox(width: 11),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.slate900,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          'NIP: $nip • $role',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            color: AppColors.slate500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                ),
               ],
             ),
           ),

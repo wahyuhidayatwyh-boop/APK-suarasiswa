@@ -326,7 +326,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
 
     return ModernCard(
-      borderRadius: 16,
+      borderRadius: 18,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       onTap: () async {
         if (!notif.isRead) {

@@ -10,7 +10,6 @@ import 'package:suara_siswa/shared/models/report_model.dart';
 import 'package:suara_siswa/shared/utils/date_formatter.dart';
 import 'package:suara_siswa/shared/widgets/app_button.dart';
 import 'package:suara_siswa/shared/widgets/app_text_field.dart';
-import 'package:suara_siswa/shared/widgets/modern_card.dart';
 
 class CreateReportScreen extends ConsumerStatefulWidget {
   final String? initialType;
@@ -347,51 +346,42 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF6F7F6),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF6F7F6),
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         title: const Text(
           'Buat Pengaduan & Konseling',
           style: TextStyle(
-            fontSize: 17,
+            fontSize: 16.5,
             fontWeight: FontWeight.w800,
             color: AppColors.slate900,
+            letterSpacing: -0.3,
           ),
-        ),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
         ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 18),
-
-                // ─── 1. Report Type Selector ─────────────────────────────────
-                const Text(
-                  'Jenis Pengaduan',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.slate900,
+                // ─── 1. Segmented Pill Type Selector (Compact) ───────────────
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8ECE9),
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: ReportType.values.map((type) {
-                    final isSelected = _selectedType == type;
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: InkWell(
+                  child: Row(
+                    children: ReportType.values.map((type) {
+                      final isSelected = _selectedType == type;
+                      return Expanded(
+                        child: GestureDetector(
                           onTap: () {
                             setState(() {
                               _selectedType = type;
@@ -399,21 +389,24 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
                                   _categoriesByType[type]!.first;
                             });
                           },
-                          borderRadius: BorderRadius.circular(14),
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            duration: const Duration(milliseconds: 160),
+                            padding: const EdgeInsets.symmetric(vertical: 7.5),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? AppColors.primary
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isSelected
-                                    ? AppColors.primary
-                                    : AppColors.borderStrong,
-                                width: 1.2,
-                              ),
+                                  ? Colors.white
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(15),
+                              boxShadow: isSelected
+                                  ? [
+                                      BoxShadow(
+                                        color:
+                                            AppColors.slate900.withOpacity(0.05),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 1.5),
+                                      ),
+                                    ]
+                                  : null,
                             ),
                             child: Text(
                               type.label.split(' ').first,
@@ -421,463 +414,516 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 11,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                                 color: isSelected
-                                    ? Colors.white
-                                    : AppColors.slate700,
+                                    ? AppColors.primary
+                                    : AppColors.slate600,
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  }).toList(),
+                      );
+                    }).toList(),
+                  ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
 
-                // ─── 2. Category & Form Section in ModernCard ────────────────
-                ModernCard(
-                  borderRadius: 20,
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Category
-                      Text(
-                        _selectedType == ReportType.bullying
-                            ? 'Kategori Bullying *'
-                            : _selectedType == ReportType.kritikSaran
-                                ? 'Kategori Sarana & Fasilitas *'
-                                : _selectedType == ReportType.aspirasi
-                                    ? 'Kategori Aspirasi Siswa *'
-                                    : 'Topik Konseling & Curhat *',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.slate800,
+                // ─── 2. Compact Upload Area Langsung di Background ───────────
+                InkWell(
+                  onTap: (_isUploading || _attachments.length >= 3)
+                      ? null
+                      : () => _showAttachmentSourceDialog(),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.slate900.withOpacity(0.03),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                              color: const Color(0xFFE2E8F0), width: 1),
-                        ),
-                        child: DropdownButtonHideUnderline(
-                          child: DropdownButton<String>(
-                            isExpanded: true,
-                            value: _selectedCategory,
-                            items: _categoriesByType[_selectedType]!.map((cat) {
-                              return DropdownMenuItem(
-                                value: cat,
-                                child: Text(
-                                  cat,
-                                  style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.slate800,
-                                  ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        if (_isUploading)
+                          const SizedBox(
+                            width: 32,
+                            height: 32,
+                            child: Padding(
+                              padding: EdgeInsets.all(5),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.2,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          )
+                        else
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: _attachments.length >= 3
+                                  ? AppColors.slate100
+                                  : AppColors.lightRed,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(
+                              _attachments.length >= 3
+                                  ? Icons.check_circle_outline_rounded
+                                  : Icons.note_add_outlined,
+                              color: _attachments.length >= 3
+                                  ? AppColors.slate500
+                                  : AppColors.primary,
+                              size: 18,
+                            ),
+                          ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _isUploading
+                                    ? 'Mengunggah bukti foto...'
+                                    : _attachments.length >= 3
+                                        ? 'Maksimal 3 Foto Terlampir'
+                                        : 'Unggah Bukti Foto (${_attachments.length}/3)',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.slate900,
                                 ),
-                              );
-                            }).toList(),
-                            onChanged: (val) {
-                              if (val != null) {
-                                setState(() => _selectedCategory = val);
-                              }
-                            },
+                              ),
+                              const SizedBox(height: 1),
+                              const Text(
+                                'Opsional • Pilih dari galeri atau kamera',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  color: AppColors.slate500,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
+                        const Icon(Icons.chevron_right_rounded,
+                            size: 18, color: AppColors.slate400),
+                      ],
+                    ),
+                  ),
+                ),
+                if (_attachments.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: List.generate(_attachments.length, (idx) {
+                      final url = _attachments[idx];
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          GestureDetector(
+                            onTap: () => _showImagePreviewDialog(url, idx),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Container(
+                                width: 68,
+                                height: 68,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                      color: const Color(0xFFE2E8F0)),
+                                ),
+                                child: Image.network(
+                                  url,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      const Center(
+                                    child: Icon(Icons.broken_image_rounded,
+                                        color: AppColors.slate400),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: -5,
+                            right: -5,
+                            child: GestureDetector(
+                              onTap: () =>
+                                  setState(() => _attachments.removeAt(idx)),
+                              child: Container(
+                                padding: const EdgeInsets.all(3.5),
+                                decoration: const BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.close_rounded,
+                                    size: 12, color: Colors.white),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            bottom: 3,
+                            left: 3,
+                            right: 3,
+                            child: GestureDetector(
+                              onTap: () => _showAttachmentSourceDialog(
+                                  replaceIndex: idx),
+                              child: Container(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: const Text(
+                                  'Ganti',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    }),
+                  ),
+                ],
+                const SizedBox(height: 12),
 
-                      // Status Pelapor (Hanya untuk Bullying)
-                      if (_selectedType == ReportType.bullying) ...[
-                        const Text(
-                          'Status Pelapor *',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                // ─── 3. Compact Form Fields Langsung di Background ───────────
+                Text(
+                  _selectedType == ReportType.bullying
+                      ? 'Kategori Bullying *'
+                      : _selectedType == ReportType.kritikSaran
+                          ? 'Kategori Sarana & Fasilitas *'
+                          : _selectedType == ReportType.aspirasi
+                              ? 'Kategori Aspirasi Siswa *'
+                              : 'Topik Konseling & Curhat *',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.slate800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                _buildCompactDropdownContainer(
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    isDense: true,
+                    value: _selectedCategory,
+                    icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                        size: 20, color: AppColors.slate500),
+                    items: _categoriesByType[_selectedType]!.map((cat) {
+                      return DropdownMenuItem(
+                        value: cat,
+                        child: Text(
+                          cat,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
                             color: AppColors.slate800,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Row(
+                      );
+                    }).toList(),
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() => _selectedCategory = val);
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Incident Date
+                Text(
+                  _selectedType == ReportType.bullying
+                      ? 'Tanggal Kejadian *'
+                      : _selectedType == ReportType.kritikSaran
+                          ? 'Tanggal Masalah Ditemukan *'
+                          : _selectedType == ReportType.aspirasi
+                              ? 'Tanggal Aspirasi *'
+                              : 'Tanggal Pengajuan Konseling *',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.slate800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                InkWell(
+                  onTap: _pickDate,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 11),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                          color: const Color(0xFFEDF2F7), width: 1),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.slate900.withOpacity(0.03),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          AppDateFormatter.format(_incidentDate,
+                              pattern: 'dd MMMM yyyy'),
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.slate800,
+                          ),
+                        ),
+                        const Icon(Icons.calendar_today_rounded,
+                            size: 15, color: AppColors.primary),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Location (Kecuali Aspirasi)
+                if (_selectedType != ReportType.aspirasi) ...[
+                  AppTextField(
+                    compact: true,
+                    label: _selectedType == ReportType.bullying
+                        ? 'Lokasi Kejadian *'
+                        : _selectedType == ReportType.kritikSaran
+                            ? 'Nama / Lokasi Fasilitas *'
+                            : 'Waktu / Tempat Bertemu Nyaman (Opsional)',
+                    hint: _selectedType == ReportType.bullying
+                        ? 'misal: Kantin, Lapangan, Kelas X RPL 1'
+                        : _selectedType == ReportType.kritikSaran
+                            ? 'misal: Lab Komputer 2, Toilet Lantai 2'
+                            : 'misal: Ruang BK Saat Jam Istirahat',
+                    controller: _locationController,
+                    validator: (val) {
+                      if (_selectedType == ReportType.konseling) {
+                        return null;
+                      }
+                      if (val == null || val.trim().isEmpty) {
+                        return 'Lokasi wajib diisi';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                ],
+
+                // Status Pelapor & Tingkat Urgensi sebagai Dropdown
+                Row(
+                  children: [
+                    if (_selectedType == ReportType.bullying) ...[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: _buildRadioChip(
-                                  'KORBAN', 'Saya Korban Langsung'),
+                            const Text(
+                              'Status Pelapor *',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.slate800,
+                              ),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _buildRadioChip(
-                                  'SAKSI', 'Saya Saksi Kejadian'),
+                            const SizedBox(height: 4),
+                            _buildCompactDropdownContainer(
+                              child: DropdownButton<String>(
+                                isExpanded: true,
+                                isDense: true,
+                                value: _reporterType,
+                                icon: const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    size: 18,
+                                    color: AppColors.slate500),
+                                items: const [
+                                  DropdownMenuItem(
+                                    value: 'KORBAN',
+                                    child: Text(
+                                      'Korban Langsung',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.slate800,
+                                      ),
+                                    ),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'SAKSI',
+                                    child: Text(
+                                      'Saksi Kejadian',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.slate800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                onChanged: (val) {
+                                  if (val != null) {
+                                    setState(() => _reporterType = val);
+                                  }
+                                },
+                              ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16),
-                      ],
-
-                      // Incident Date
-                      Text(
-                        _selectedType == ReportType.bullying
-                            ? 'Tanggal Kejadian *'
-                            : _selectedType == ReportType.kritikSaran
-                                ? 'Tanggal Masalah Ditemukan *'
-                                : _selectedType == ReportType.aspirasi
-                                    ? 'Tanggal Aspirasi *'
-                                    : 'Tanggal Pengajuan Konseling *',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.slate800,
-                        ),
                       ),
-                      const SizedBox(height: 8),
-                      InkWell(
-                        onTap: _pickDate,
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 13),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                                color: const Color(0xFFE2E8F0), width: 1),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                AppDateFormatter.format(_incidentDate,
-                                    pattern: 'dd MMMM yyyy'),
-                                style: const TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.slate800,
-                                ),
-                              ),
-                              const Icon(Icons.calendar_today_rounded,
-                                  size: 16, color: AppColors.primary),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Location (Kecuali Aspirasi)
-                      if (_selectedType != ReportType.aspirasi) ...[
-                        AppTextField(
-                          label: _selectedType == ReportType.bullying
-                              ? 'Lokasi Kejadian *'
-                              : _selectedType == ReportType.kritikSaran
-                                  ? 'Nama / Lokasi Fasilitas *'
-                                  : 'Waktu / Tempat Bertemu Nyaman (Opsional)',
-                          hint: _selectedType == ReportType.bullying
-                              ? 'misal: Kantin, Lapangan, Toilet, Kelas X RPL 1'
-                              : _selectedType == ReportType.kritikSaran
-                                  ? 'misal: Lab Komputer 2, Toilet Lantai 2, Lapangan Basket'
-                                  : 'misal: Ruang BK Saat Jam Istirahat, Sepulang Sekolah',
-                          controller: _locationController,
-                          validator: (val) {
-                            if (_selectedType == ReportType.konseling) {
-                              return null;
-                            }
-                            if (val == null || val.trim().isEmpty) {
-                              return 'Lokasi wajib diisi';
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-
-                      // Urgency
-                      Text(
-                        _selectedType == ReportType.bullying
-                            ? 'Tingkat Urgensi Penanganan'
-                            : _selectedType == ReportType.kritikSaran
-                                ? 'Tingkat Kerusakan Fasilitas'
-                                : _selectedType == ReportType.aspirasi
-                                    ? 'Prioritas Usulan Ide'
-                                    : 'Kebutuhan Pendampingan',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.slate800,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: ReportPriority.values.map((priority) {
-                          final isSelected = _selectedPriority == priority;
-                          final color = priority == ReportPriority.urgent
-                              ? AppColors.primary
-                              : priority == ReportPriority.tinggi
-                                  ? const Color(0xFFD97706)
-                                  : const Color(0xFF2563EB);
-
-                          return Expanded(
-                            child: Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 3),
-                              child: InkWell(
-                                onTap: () => setState(
-                                    () => _selectedPriority = priority),
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? color
-                                        : const Color(0xFFF8FAFC),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? color
-                                          : const Color(0xFFE2E8F0),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    priority.label,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: isSelected
-                                          ? Colors.white
-                                          : AppColors.slate700,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Description
-                      AppTextField(
-                        label: _selectedType == ReportType.bullying
-                            ? 'Kronologi Kejadian Bullying *'
-                            : _selectedType == ReportType.kritikSaran
-                                ? 'Deskripsi Masalah & Usulan Perbaikan *'
-                                : _selectedType == ReportType.aspirasi
-                                    ? 'Uraian Ide & Manfaat bagi Sekolah *'
-                                    : 'Hal yang Ingin Diceritakan / Dicurhatkan *',
-                        hint: _selectedType == ReportType.bullying
-                            ? 'Ceritakan apa yang terjadi secara jelas, siapa yang terlibat, dan kronologinya...'
-                            : _selectedType == ReportType.kritikSaran
-                                ? 'Jelaskan fasilitas yang rusak atau kendala yang dihadapi serta usulan solusinya...'
-                                : _selectedType == ReportType.aspirasi
-                                    ? 'Jelaskan ide kamu serta dampak positif yang diharapkan untuk sekolah...'
-                                    : 'Tuliskan secara terbuka apa yang sedang kamu rasakan atau alami...',
-                        controller: _descriptionController,
-                        maxLines: 4,
-                        validator: (val) {
-                          if (val == null || val.trim().isEmpty) {
-                            return 'Deskripsi wajib diisi';
-                          }
-                          if (val.trim().length < 15) {
-                            return 'Berikan deskripsi yang lebih jelas (minimal 15 karakter)';
-                          }
-                          return null;
-                        },
-                      ),
+                      const SizedBox(width: 10),
                     ],
-                  ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _selectedType == ReportType.bullying
+                                ? 'Tingkat Urgensi'
+                                : _selectedType == ReportType.kritikSaran
+                                    ? 'Tingkat Kerusakan'
+                                    : _selectedType == ReportType.aspirasi
+                                        ? 'Prioritas Usulan'
+                                        : 'Kebutuhan Pendampingan',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.slate800,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          _buildCompactDropdownContainer(
+                            child: DropdownButton<ReportPriority>(
+                              isExpanded: true,
+                              isDense: true,
+                              value: _selectedPriority,
+                              icon: const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 18,
+                                  color: AppColors.slate500),
+                              items: ReportPriority.values.map((priority) {
+                                final color = priority == ReportPriority.urgent
+                                    ? AppColors.primary
+                                    : priority == ReportPriority.tinggi
+                                        ? const Color(0xFFD97706)
+                                        : const Color(0xFF059669);
+                                return DropdownMenuItem(
+                                  value: priority,
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 8,
+                                        height: 8,
+                                        decoration: BoxDecoration(
+                                          color: color,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          priority.label,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.slate800,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (val) {
+                                if (val != null) {
+                                  setState(() => _selectedPriority = val);
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+
+                // Description
+                AppTextField(
+                  compact: true,
+                  label: _selectedType == ReportType.bullying
+                      ? 'Kronologi Kejadian Bullying *'
+                      : _selectedType == ReportType.kritikSaran
+                          ? 'Deskripsi Masalah & Usulan Perbaikan *'
+                          : _selectedType == ReportType.aspirasi
+                              ? 'Uraian Ide & Manfaat bagi Sekolah *'
+                              : 'Hal yang Ingin Diceritakan / Dicurhatkan *',
+                  hint: _selectedType == ReportType.bullying
+                      ? 'Ceritakan apa yang terjadi secara jelas dan kronologinya...'
+                      : _selectedType == ReportType.kritikSaran
+                          ? 'Jelaskan fasilitas yang rusak dan usulan solusinya...'
+                          : _selectedType == ReportType.aspirasi
+                              ? 'Jelaskan ide kamu serta dampak positifnya...'
+                              : 'Tuliskan secara terbuka apa yang sedang kamu alami...',
+                  controller: _descriptionController,
+                  maxLines: 3,
+                  validator: (val) {
+                    if (val == null || val.trim().isEmpty) {
+                      return 'Deskripsi wajib diisi';
+                    }
+                    if (val.trim().length < 15) {
+                      return 'Berikan deskripsi yang lebih jelas (minimal 15 karakter)';
+                    }
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 16),
-
-                // ─── 3. Attachments Card ──────────────────────────────────────
-                ModernCard(
-                  borderRadius: 20,
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Lampiran Bukti Foto (Maksimal 3 Foto)',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.slate900,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Pilih dari galeri atau ambil langsung dari kamera (maksimal 3 foto).',
-                        style:
-                            TextStyle(fontSize: 11.5, color: AppColors.slate500),
-                      ),
-                      const SizedBox(height: 12),
-                      InkWell(
-                        onTap: (_isUploading || _attachments.length >= 3)
-                            ? null
-                            : () => _showAttachmentSourceDialog(),
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: _attachments.length >= 3
-                                  ? const Color(0xFFE2E8F0)
-                                  : const Color(0xFFCBD5E1),
-                              width: 1.2,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              if (_isUploading)
-                                const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: AppColors.primary),
-                                )
-                              else ...[
-                                Icon(
-                                  _attachments.length >= 3
-                                      ? Icons.check_circle_outline_rounded
-                                      : Icons.add_photo_alternate_outlined,
-                                  color: _attachments.length >= 3
-                                      ? AppColors.slate400
-                                      : AppColors.primary,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  _attachments.length >= 3
-                                      ? 'Maksimal 3 Foto Terpenuhi'
-                                      : 'Tambah Foto (${_attachments.length}/3)',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: _attachments.length >= 3
-                                        ? AppColors.slate500
-                                        : AppColors.primary,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (_attachments.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: List.generate(_attachments.length, (idx) {
-                            final url = _attachments[idx];
-                            return Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                GestureDetector(
-                                  onTap: () => _showImagePreviewDialog(url, idx),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(14),
-                                    child: Container(
-                                      width: 88,
-                                      height: 88,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFF1F5F9),
-                                        borderRadius:
-                                            BorderRadius.circular(14),
-                                        border: Border.all(
-                                            color: const Color(0xFFCBD5E1)),
-                                      ),
-                                      child: Image.network(
-                                        url,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                const Center(
-                                          child: Icon(Icons.broken_image_rounded,
-                                              color: AppColors.slate400),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  top: -6,
-                                  right: -6,
-                                  child: GestureDetector(
-                                    onTap: () => setState(
-                                        () => _attachments.removeAt(idx)),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(4),
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.primary,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(Icons.close_rounded,
-                                          size: 13, color: Colors.white),
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  bottom: 4,
-                                  left: 4,
-                                  right: 4,
-                                  child: GestureDetector(
-                                    onTap: () => _showAttachmentSourceDialog(
-                                        replaceIndex: idx),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withOpacity(0.6),
-                                        borderRadius:
-                                            BorderRadius.circular(6),
-                                      ),
-                                      child: const Text(
-                                        'Ganti',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 9.5,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            );
-                          }),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
 
                 // ─── 4. Submit Button ─────────────────────────────────────────
                 AppButton(
                   text: 'Kirim Laporan ke Guru BK',
                   icon: const Icon(Icons.send_rounded,
-                      size: 18, color: Colors.white),
+                      size: 16, color: Colors.white),
                   isLoading: _isSubmitting,
-                  height: 48,
+                  height: 44,
                   borderRadius: 12,
                   onPressed: _handleSubmit,
                 ),
 
                 // Spacing to keep content cleanly above the floating bottom navigation bar
-                const SizedBox(height: 96),
+                const SizedBox(height: 92),
               ],
             ),
           ),
@@ -886,53 +932,22 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
     );
   }
 
-  Widget _buildRadioChip(String value, String label) {
-    final isSelected = _reporterType == value;
-    return InkWell(
-      onTap: () => setState(() => _reporterType = value),
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFEFF6FF) : const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? const Color(0xFF2563EB)
-                : const Color(0xFFE2E8F0),
-            width: isSelected ? 1.4 : 1,
+  Widget _buildCompactDropdownContainer({required Widget child}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFEDF2F7), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.slate900.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              isSelected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_off,
-              size: 15,
-              color: isSelected
-                  ? const Color(0xFF2563EB)
-                  : const Color(0xFF94A3B8),
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected
-                      ? const Color(0xFF1E40AF)
-                      : AppColors.slate700,
-                ),
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
+      child: DropdownButtonHideUnderline(child: child),
     );
   }
 }

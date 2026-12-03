@@ -22,7 +22,7 @@ class WelcomeScreen extends ConsumerWidget {
             top: 0,
             left: 0,
             right: 0,
-            height: size.height * 0.46,
+            height: size.height * 0.40,
             child: ShaderMask(
               shaderCallback: (Rect bounds) {
                 return const LinearGradient(
@@ -31,11 +31,11 @@ class WelcomeScreen extends ConsumerWidget {
                   colors: [
                     Colors.black,
                     Colors.black,
-                    Color(0xD9000000),
-                    Color(0x66000000),
+                    Color(0xCC000000),
+                    Color(0x4D000000),
                     Colors.transparent,
                   ],
-                  stops: [0.0, 0.50, 0.72, 0.88, 1.0],
+                  stops: [0.0, 0.42, 0.66, 0.84, 0.98],
                 ).createShader(bounds);
               },
               blendMode: BlendMode.dstIn,
@@ -70,11 +70,11 @@ class WelcomeScreen extends ConsumerWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Container(
-                                  width: 38,
-                                  height: 38,
+                                  width: 32,
+                                  height: 32,
                                   decoration: BoxDecoration(
                                     color: Colors.white,
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(9),
                                     border: Border.all(
                                       color: AppColors.borderStrong,
                                       width: 1,
@@ -88,9 +88,9 @@ class WelcomeScreen extends ConsumerWidget {
                                     ],
                                   ),
                                   child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(9),
                                     child: Padding(
-                                      padding: const EdgeInsets.all(6),
+                                      padding: const EdgeInsets.all(5),
                                       child: Image.asset(
                                         'assets/images/logo.png',
                                         fit: BoxFit.contain,
@@ -98,12 +98,12 @@ class WelcomeScreen extends ConsumerWidget {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: 8),
                                 RichText(
                                   text: const TextSpan(
                                     text: 'Suara',
                                     style: TextStyle(
-                                      fontSize: 20,
+                                      fontSize: 17,
                                       fontWeight: FontWeight.w800,
                                       color: AppColors.slate900,
                                       letterSpacing: -0.4,
@@ -119,33 +119,33 @@ class WelcomeScreen extends ConsumerWidget {
                               ],
                             ),
 
-                            // Space to let the photo hero breathe
-                            SizedBox(height: size.height * 0.22),
+                            // Space so text sits cleanly on the white background below photo fade
+                            SizedBox(height: size.height * 0.31),
 
                             // Headline and Description
                             const Text(
                               'Ruang Aman Suara & Aspirasi Sekolah',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 22,
+                                fontSize: 15.5,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.slate900,
-                                letterSpacing: -0.5,
+                                letterSpacing: -0.3,
                                 height: 1.25,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 5),
                             const Text(
-                              'Platform kolaborasi antara siswa dan Guru BK untuk pencegahan perundungan dan pelayanan konseling yang aman.',
+                              'Ruang aman siswa & Guru BK untuk konseling dan pengaduan sekolah.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 13.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w400,
                                 color: AppColors.slate600,
-                                height: 1.45,
+                                height: 1.4,
                               ),
                             ),
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 18),
 
                             // Interactive Role Cards (Tapping either opens login)
                             _RoleHighlightCard(
@@ -153,38 +153,36 @@ class WelcomeScreen extends ConsumerWidget {
                               iconColor: const Color(0xFF2563EB),
                               iconBg: const Color(0xFFEFF6FF),
                               title: 'Untuk Siswa',
-                              subtitle:
-                                  'Sampaikan laporan dan aspirasi secara terarah dan terjaga kerahasiaannya.',
+                              subtitle: 'Kirim laporan & aspirasi secara rahasia.',
                               onTap: () => context.push('/login'),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 8),
                             _RoleHighlightCard(
                               icon: Icons.supervisor_account_outlined,
                               iconColor: AppColors.primary,
                               iconBg: AppColors.lightRed,
                               title: 'Untuk Guru BK',
-                              subtitle:
-                                  'Kelola ruang sekolah, tindak lanjuti laporan, dan dampingi peserta didik.',
+                              subtitle: 'Kelola ruang sekolah & tindak lanjuti laporan.',
                               onTap: () => context.push('/login'),
                             ),
 
                             const Spacer(),
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 20),
 
                             // Primary Google Sign-In Button
                             _GoogleSignInButton(
                               onPressed: () => context.push('/login'),
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 10),
 
                             // Legal Privacy Notice
                             const Text(
-                              'Dengan melanjutkan, Anda menyetujui Ketentuan Layanan serta Kebijakan Privasi SuaraSiswa.',
+                              'Dengan lanjut, Anda menyetujui Ketentuan & Kebijakan Privasi.',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 10,
                                 color: AppColors.slate400,
-                                height: 1.4,
+                                height: 1.35,
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -228,24 +226,24 @@ class _RoleHighlightCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: AppColors.slate50,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.borderStrong),
           ),
           child: Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 34,
+                height: 34,
                 decoration: BoxDecoration(
                   color: iconBg,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(9),
                 ),
-                child: Icon(icon, size: 20, color: iconColor),
+                child: Icon(icon, size: 17, color: iconColor),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,27 +251,28 @@ class _RoleHighlightCard extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.slate900,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 1),
                     Text(
                       subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         color: AppColors.slate600,
-                        height: 1.35,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               const Icon(
                 Icons.chevron_right_rounded,
-                size: 20,
+                size: 18,
                 color: AppColors.slate400,
               ),
             ],
@@ -292,7 +291,7 @@ class _GoogleSignInButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 50,
+      height: 46,
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
@@ -307,13 +306,13 @@ class _GoogleSignInButton extends StatelessWidget {
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            GoogleLogo(size: 20),
-            SizedBox(width: 12),
+            GoogleLogo(size: 18),
+            SizedBox(width: 10),
             Text(
               'Lanjutkan dengan Google',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                fontSize: 15,
+                fontSize: 13.5,
                 color: Colors.white,
               ),
             ),

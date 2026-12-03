@@ -6,7 +6,6 @@ import '../../../../shared/models/report_model.dart';
 import '../../../../shared/utils/date_formatter.dart';
 import '../../../../shared/widgets/app_badge.dart';
 import '../../../../shared/widgets/empty_state_view.dart';
-import '../../../../shared/widgets/modern_card.dart';
 import '../../../../shared/widgets/suara_siswa_app_bar.dart';
 import '../../../reports/data/report_repository.dart';
 
@@ -37,7 +36,7 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF6F7F6),
       appBar: const SuaraSiswaTopBar(),
       body: SafeArea(
         child: RefreshIndicator(
@@ -139,119 +138,132 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
                       );
                     }
 
-                    return ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: reports.length,
-                      separatorBuilder: (context, index) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final item = reports[index];
-                        final isBullying = item.type == ReportType.bullying;
-                        final accentColor = isBullying
-                            ? const Color(0xFFDC2626)
-                            : item.type == ReportType.konseling
-                                ? const Color(0xFF059669)
-                                : const Color(0xFF2563EB);
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 14,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Column(
+                        children: List.generate(reports.length, (index) {
+                          final item = reports[index];
+                          final isBullying = item.type == ReportType.bullying;
+                          final accentColor = isBullying
+                              ? const Color(0xFFDC2626)
+                              : item.type == ReportType.konseling
+                                  ? const Color(0xFF059669)
+                                  : item.type == ReportType.kritikSaran
+                                      ? const Color(0xFF7C3AED)
+                                      : const Color(0xFF2563EB);
 
-                        final partnerName = widget.isCounselor
-                            ? (item.studentName != null && item.studentName!.isNotEmpty
-                                ? '${item.studentName} (${item.className ?? "Siswa"})'
-                                : 'Siswa #${item.reportCode}')
-                            : 'Guru BK Sekolah';
+                          final partnerName = widget.isCounselor
+                              ? (item.studentName != null &&
+                                      item.studentName!.isNotEmpty
+                                  ? '${item.studentName} (${item.className ?? "Siswa"})'
+                                  : 'Siswa')
+                              : 'Guru BK Sekolah';
 
-                        return ModernCard(
-                          borderRadius: 18,
-                          padding: const EdgeInsets.all(14),
-                          onTap: () {
-                            final chatRoute = widget.isCounselor
-                                ? '/counselor/reports/${item.id}/chat'
-                                : '/student/reports/${item.id}/chat';
-                            context.push(chatRoute).then((_) => _refresh());
-                          },
-                          child: Row(
-                            children: [
-                              // Avatar / Icon
-                              Container(
-                                width: 46,
-                                height: 46,
-                                decoration: BoxDecoration(
-                                  color: accentColor.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Icon(
-                                  widget.isCounselor
-                                      ? Icons.person_outline_rounded
-                                      : Icons.psychology_alt_outlined,
-                                  color: accentColor,
-                                  size: 24,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-
-                              // Text detail
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          return InkWell(
+                            onTap: () {
+                              final chatRoute = widget.isCounselor
+                                  ? '/counselor/reports/${item.id}/chat'
+                                  : '/student/reports/${item.id}/chat';
+                              context.push(chatRoute).then((_) => _refresh());
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 10),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 40,
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      color: accentColor.withOpacity(0.12),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      widget.isCounselor
+                                          ? Icons.person_outline_rounded
+                                          : Icons.psychology_alt_outlined,
+                                      color: accentColor,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Expanded(
-                                          child: Text(
-                                            partnerName,
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w700,
-                                              color: AppColors.slate900,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
                                         Text(
-                                          AppDateFormatter.formatChatListTime(item.createdAt),
+                                          partnerName,
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.slate900,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          item.category.isNotEmpty
+                                              ? item.category
+                                              : item.type.label,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: accentColor,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 1),
+                                        Text(
+                                          item.description,
                                           style: const TextStyle(
                                             fontSize: 11,
-                                            color: AppColors.slate400,
-                                            fontWeight: FontWeight.w500,
+                                            color: AppColors.slate500,
+                                            height: 1.25,
                                           ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      '#${item.reportCode} • ${item.category}',
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: accentColor,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      AppBadge.statusIcon(item.status),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        AppDateFormatter.formatChatListTime(
+                                            item.createdAt),
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: AppColors.slate400,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      item.description,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.slate500,
-                                        height: 1.3,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 8),
-
-                              // Status Badge
-                              AppBadge.status(item.status),
-                            ],
-                          ),
-                        );
-                      },
+                            ),
+                          );
+                        }),
+                      ),
                     );
                   },
                 ),

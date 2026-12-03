@@ -70,6 +70,63 @@ class AppBadge extends StatelessWidget {
     );
   }
 
+  static Widget statusIcon(ReportStatus status) {
+    Color bg;
+    Color text;
+    IconData icon;
+
+    switch (status) {
+      case ReportStatus.submitted:
+        bg = AppColors.infoLight;
+        text = AppColors.infoDark;
+        icon = Icons.send_rounded;
+        break;
+      case ReportStatus.underReview:
+        bg = AppColors.warningLight;
+        text = AppColors.warningDark;
+        icon = Icons.visibility_rounded;
+        break;
+      case ReportStatus.inProgress:
+        bg = AppColors.purpleLight;
+        text = AppColors.purpleDark;
+        icon = Icons.sync_rounded;
+        break;
+      case ReportStatus.waitingForInfo:
+        bg = AppColors.warningLight;
+        text = AppColors.warningDark;
+        icon = Icons.help_outline_rounded;
+        break;
+      case ReportStatus.resolved:
+        bg = AppColors.successLight;
+        text = AppColors.successDark;
+        icon = Icons.check_circle_rounded;
+        break;
+      case ReportStatus.closed:
+        bg = const Color(0xFFF1F5F9);
+        text = const Color(0xFF64748B);
+        icon = Icons.lock_outline_rounded;
+        break;
+      case ReportStatus.transferred:
+        bg = AppColors.lightRed;
+        text = AppColors.primary;
+        icon = Icons.forward_rounded;
+        break;
+    }
+
+    return Tooltip(
+      message: status.label,
+      child: Container(
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(icon, size: 14, color: text),
+      ),
+    );
+  }
+
   factory AppBadge.priority(ReportPriority priority) {
     Color bg;
     Color text;

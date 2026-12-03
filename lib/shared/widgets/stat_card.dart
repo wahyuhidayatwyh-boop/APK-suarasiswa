@@ -35,7 +35,7 @@ class StatCard extends StatelessWidget {
 
     return ModernCard(
       variant: isDark ? ModernCardVariant.dark : ModernCardVariant.elevated,
-      borderRadius: 14,
+      borderRadius: 16,
       padding: const EdgeInsets.all(12),
       onTap: onTap,
       child: Column(

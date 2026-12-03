@@ -8,7 +8,6 @@ import 'package:suara_siswa/shared/models/class_model.dart';
 import 'package:suara_siswa/shared/models/user_model.dart';
 import 'package:suara_siswa/shared/widgets/app_text_field.dart';
 import 'package:suara_siswa/shared/widgets/empty_state_view.dart';
-import 'package:suara_siswa/shared/widgets/modern_card.dart';
 
 class CounselorClassesScreen extends ConsumerStatefulWidget {
   const CounselorClassesScreen({super.key});
@@ -363,17 +362,27 @@ class _CounselorClassesScreenState extends ConsumerState<CounselorClassesScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFFF6F7F6),
       appBar: AppBar(
-        title: const Text('Kelola Kelas & Siswa'),
+        backgroundColor: const Color(0xFFF6F7F6),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: const Text(
+          'Kelola Kelas & Siswa',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: AppColors.slate900,
+          ),
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded, color: AppColors.textPrimary),
+            icon: const Icon(Icons.add_rounded, color: AppColors.slate900),
             tooltip: 'Tambah Kelas',
             onPressed: () => _showAddClassDialog(context),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: AppColors.textSecondary),
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.slate500),
             tooltip: 'Segarkan',
             onPressed: _refreshClasses,
           ),
@@ -386,7 +395,9 @@ class _CounselorClassesScreenState extends ConsumerState<CounselorClassesScreen>
           future: _classesFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              );
             }
 
             final classes = snapshot.data?.data ?? [];
@@ -395,160 +406,152 @@ class _CounselorClassesScreenState extends ConsumerState<CounselorClassesScreen>
               return EmptyStateView(
                 icon: Icons.meeting_room_outlined,
                 title: 'Belum Ada Kelas',
-                description: 'Buat kelas pertama Anda agar siswa dapat bergabung menggunakan kode kelas.',
+                description:
+                    'Buat kelas pertama Anda agar siswa dapat bergabung menggunakan kode kelas.',
                 buttonText: 'Tambah Kelas Pertama',
                 onButtonPressed: () => _showAddClassDialog(context),
               );
             }
 
-            return ListView.separated(
-              padding: const EdgeInsets.only(left: 18, right: 18, top: 14, bottom: 96),
-              itemCount: classes.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final cls = classes[index];
-
-                return ModernCard(
-                  borderRadius: 16,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              cls.name,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.slate900,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0xFFBFDBFE), width: 0.8),
-                            ),
-                            child: Text(
-                              '${cls.studentCount} Siswa',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF2563EB),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (cls.description != null && cls.description!.isNotEmpty) ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          cls.description!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11.5, color: AppColors.slate500),
-                        ),
-                      ],
-                      const SizedBox(height: 10),
-                      Container(height: 1, color: const Color(0xFFF1F5F9)),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Text(
-                                  'Kode: ',
-                                  style: TextStyle(fontSize: 11.5, color: AppColors.slate500),
-                                ),
-                                Flexible(
-                                  child: Text(
-                                    cls.joinCode ?? '-',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.primary,
-                                      letterSpacing: 0.3,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                InkWell(
-                                  borderRadius: BorderRadius.circular(6),
-                                  onTap: () {
-                                    if (cls.joinCode != null) {
-                                      Clipboard.setData(ClipboardData(text: cls.joinCode!));
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Kode kelas berhasil disalin!'),
-                                          duration: Duration(seconds: 1),
-                                        ),
-                                      );
-                                    }
-                                  },
-                                  child: const Padding(
-                                    padding: EdgeInsets.all(4),
-                                    child: Icon(Icons.copy_rounded, size: 14, color: AppColors.primary),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          InkWell(
-                            borderRadius: BorderRadius.circular(8),
-                            onTap: () => _showClassStudentsSheet(context, cls),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: AppColors.lightRed,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.people_outline_rounded, size: 13, color: AppColors.primary),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'Siswa',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          InkWell(
-                            borderRadius: BorderRadius.circular(8),
-                            onTap: () => _confirmDeleteClass(context, cls),
-                            child: const Padding(
-                              padding: EdgeInsets.all(4),
-                              child: Icon(Icons.delete_outline_rounded, size: 16, color: AppColors.error),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                );
-              },
+            return SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 96),
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 14,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: classes
+                      .map((cls) => _buildClassRow(context, cls))
+                      .toList(),
+                ),
+              ),
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildClassRow(BuildContext context, SchoolClassModel cls) {
+    final hasDescription =
+        cls.description != null && cls.description!.isNotEmpty;
+    final subtitleText = hasDescription
+        ? '${cls.description!} • Kode ${cls.joinCode ?? '-'}'
+        : 'Kode gabung: ${cls.joinCode ?? '-'}';
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => _showClassStudentsSheet(context, cls),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.class_outlined,
+                color: AppColors.primary,
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    cls.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.slate900,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitleText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.slate500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '${cls.studentCount} Siswa',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.slate900,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (cls.joinCode != null)
+                      InkWell(
+                        borderRadius: BorderRadius.circular(6),
+                        onTap: () {
+                          Clipboard.setData(ClipboardData(text: cls.joinCode!));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Kode kelas berhasil disalin!'),
+                              duration: Duration(seconds: 1),
+                            ),
+                          );
+                        },
+                        child: const Padding(
+                          padding: EdgeInsets.all(3),
+                          child: Icon(
+                            Icons.copy_rounded,
+                            size: 14,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(width: 4),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(6),
+                      onTap: () => _confirmDeleteClass(context, cls),
+                      child: const Padding(
+                        padding: EdgeInsets.all(3),
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          size: 15,
+                          color: AppColors.error,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

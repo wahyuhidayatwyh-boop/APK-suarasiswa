@@ -677,16 +677,26 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
     final contentRepo = ref.watch(contentRepositoryProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFFF6F7F6),
       appBar: AppBar(
-        title: const Text('Kelola Konten & Edukasi'),
+        backgroundColor: const Color(0xFFF6F7F6),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: const Text(
+          'Kelola Konten & Edukasi',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w800,
+            color: AppColors.slate900,
+          ),
+        ),
       ),
       body: Column(
         children: [
           // Filter Chips
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.fromLTRB(18, 6, 18, 10),
             child: Row(
               children: [
                 _buildFilterChip(null, 'Semua Konten'),
@@ -701,7 +711,6 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.border),
 
           // Content List
           Expanded(
@@ -709,7 +718,9 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
               future: contentRepo.getContents(type: _selectedTypeFilter),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  );
                 }
 
                 final contents = snapshot.data?.data ?? [];
@@ -718,14 +729,15 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                   return EmptyStateView(
                     icon: Icons.article_outlined,
                     title: 'Belum Ada Konten',
-                    description: 'Tambahkan materi edukasi, banner, atau pengumuman untuk siswa sekolah Anda.',
+                    description:
+                        'Tambahkan materi edukasi, banner, atau pengumuman untuk siswa sekolah Anda.',
                     buttonText: 'Tambah Konten Pertama',
                     onButtonPressed: () => _showAddContentSheet(context),
                   );
                 }
 
                 return ListView.separated(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 96),
                   itemCount: contents.length,
                   separatorBuilder: (context, index) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
@@ -735,11 +747,17 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                       borderRadius: BorderRadius.circular(16),
                       onTap: () => _showEditContentSheet(context, item),
                       child: Container(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.border),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.04),
+                              blurRadius: 14,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -748,15 +766,18 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: AppColors.lightRed,
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Text(
                                     item.type.label,
                                     style: const TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 10.5,
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.primary,
                                     ),
@@ -767,24 +788,38 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                                     Text(
                                       item.status.label,
                                       style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
                                         color: item.status == ContentStatus.published
                                             ? AppColors.success
                                             : AppColors.warning,
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
+                                    const SizedBox(width: 10),
                                     InkWell(
+                                      borderRadius: BorderRadius.circular(6),
                                       onTap: () => _showEditContentSheet(context, item),
-                                      child: const Icon(Icons.edit_outlined,
-                                          size: 18, color: AppColors.primary),
+                                      child: const Padding(
+                                        padding: EdgeInsets.all(3),
+                                        child: Icon(
+                                          Icons.edit_outlined,
+                                          size: 17,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
                                     ),
-                                    const SizedBox(width: 8),
+                                    const SizedBox(width: 4),
                                     InkWell(
+                                      borderRadius: BorderRadius.circular(6),
                                       onTap: () => _confirmDeleteContent(context, item),
-                                      child: const Icon(Icons.delete_outline,
-                                          size: 18, color: AppColors.error),
+                                      child: const Padding(
+                                        padding: EdgeInsets.all(3),
+                                        child: Icon(
+                                          Icons.delete_outline,
+                                          size: 17,
+                                          color: AppColors.error,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -793,31 +828,36 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                             const SizedBox(height: 10),
                             if (item.imageUrl != null && item.imageUrl!.isNotEmpty) ...[
                               ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(12),
                                 child: Image.network(
                                   item.imageUrl!,
                                   height: 110,
                                   width: double.infinity,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      const SizedBox.shrink(),
                                 ),
                               ),
                               const SizedBox(height: 10),
                             ],
                             Text(
                               item.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 14,
+                                fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: AppColors.slate900,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 3),
                             Text(
                               item.shortDescription,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
+                                fontSize: 11.5,
+                                color: AppColors.slate500,
                                 height: 1.4,
                               ),
                             ),
@@ -835,9 +875,14 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         onPressed: () => _showAddContentSheet(context),
-        icon: const Icon(Icons.add),
-        label: const Text('Tambah Konten'),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text(
+          'Tambah Konten',
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+        ),
       ),
     );
   }
@@ -846,22 +891,28 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
     final isSelected = _selectedTypeFilter == type;
     return InkWell(
       onTap: () => setState(() => _selectedTypeFilter = type),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.border,
-          ),
+          color: isSelected ? AppColors.slate900 : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: isSelected
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.03),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: isSelected ? Colors.white : AppColors.textSecondary,
+            color: isSelected ? Colors.white : AppColors.slate600,
           ),
         ),
       ),

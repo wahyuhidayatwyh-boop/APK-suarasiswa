@@ -16,25 +16,20 @@ class MilestoneStep {
 class MilestoneStepper extends StatelessWidget {
   final List<MilestoneStep> steps;
   final int currentStepIndex; // 0-based index
+  final bool embedded;
 
   const MilestoneStepper({
     super.key,
     required this.steps,
     required this.currentStepIndex,
+    this.embedded = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderStrong),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
           Row(
             children: List.generate(steps.length * 2 - 1, (index) {
               if (index.isOdd) {
@@ -126,7 +121,18 @@ class MilestoneStepper extends StatelessWidget {
             }),
           ),
         ],
+      );
+
+    if (embedded) return content;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderStrong),
       ),
+      child: content,
     );
   }
 }

@@ -6,7 +6,6 @@ import 'package:suara_siswa/core/constants/app_colors.dart';
 import 'package:suara_siswa/features/auth/presentation/auth_controller.dart';
 import 'package:suara_siswa/features/classes/data/class_repository.dart';
 import 'package:suara_siswa/shared/widgets/app_button.dart';
-import 'package:suara_siswa/shared/widgets/modern_card.dart';
 import 'package:suara_siswa/shared/widgets/section_header.dart';
 import 'package:suara_siswa/shared/widgets/suara_siswa_app_bar.dart';
 import 'package:suara_siswa/features/classes/presentation/widgets/select_class_modal.dart';
@@ -279,7 +278,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         : (student?.studentId != null ? 'NIS: ${student!.studentId}' : 'NIS: -');
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF6F7F6),
       appBar: const SuaraSiswaTopBar(),
       body: SafeArea(
         child: RefreshIndicator(
@@ -460,9 +459,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   padding: EdgeInsets.zero,
                 ),
                 const SizedBox(height: 10),
-                ModernCard(
-                  borderRadius: 20,
-                  padding: EdgeInsets.zero,
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 14,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(
                     children: [
                       _buildMenuItem(
@@ -484,7 +493,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           }
                         },
                       ),
-                      Container(height: 1, color: const Color(0xFFF8FAFC)),
                       _buildMenuItem(
                         icon: Icons.meeting_room_outlined,
                         accentColor: const Color(0xFF2563EB),
@@ -492,7 +500,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         subtitle: 'Kelola rombel dan siswa sekolah',
                         onTap: () => context.push('/counselor/classes'),
                       ),
-                      Container(height: 1, color: const Color(0xFFF8FAFC)),
                       _buildMenuItem(
                         icon: Icons.group_add_outlined,
                         accentColor: const Color(0xFF059669),
@@ -500,7 +507,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         subtitle: 'Bagikan kode akses konselor sekolah',
                         onTap: () => context.push('/counselor/invitations'),
                       ),
-                      Container(height: 1, color: const Color(0xFFF8FAFC)),
                       _buildMenuItem(
                         icon: Icons.domain_disabled_rounded,
                         accentColor: AppColors.error,
@@ -521,13 +527,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   padding: EdgeInsets.zero,
                 ),
                 const SizedBox(height: 10),
-                ModernCard(
-                  borderRadius: 20,
-                  padding: EdgeInsets.zero,
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 14,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                         child: Row(
                           children: [
                             Container(
@@ -535,19 +551,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               height: 38,
                               decoration: BoxDecoration(
                                 color: (student?.hasClass == true)
-                                    ? const Color(0xFF2563EB).withOpacity(0.08)
+                                    ? const Color(0xFF2563EB).withOpacity(0.12)
                                     : const Color(0xFFF1F5F9),
-                                borderRadius: BorderRadius.circular(12),
+                                shape: BoxShape.circle,
                               ),
                               child: Icon(
                                 Icons.school_outlined,
                                 color: (student?.hasClass == true)
                                     ? const Color(0xFF2563EB)
                                     : AppColors.slate500,
-                                size: 20,
+                                size: 19,
                               ),
                             ),
-                            const SizedBox(width: 14),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -556,17 +572,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     (student?.hasClass == true && student?.className != null)
                                         ? student!.className!
                                         : 'Belum Ada Kelas',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontSize: 13.5,
+                                      fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.slate900,
                                     ),
                                   ),
-                                  const SizedBox(height: 1),
+                                  const SizedBox(height: 2),
                                   Text(
                                     'NIS: ${student?.studentId ?? "-"} • ${school?.name ?? "-"}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontSize: 11.5,
+                                      fontSize: 11,
                                       color: AppColors.slate500,
                                     ),
                                   ),
@@ -576,7 +596,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ],
                         ),
                       ),
-                      Container(height: 1, color: const Color(0xFFF8FAFC)),
                       if (student?.hasClass == true) ...[
                         _buildMenuItem(
                           icon: Icons.swap_horiz_rounded,
@@ -585,7 +604,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           subtitle: 'Pindah ke rombel / kelas lain di sekolah ini',
                           onTap: () => showSelectClassModal(context, ref),
                         ),
-                        Container(height: 1, color: const Color(0xFFF8FAFC)),
                         _buildMenuItem(
                           icon: Icons.logout_rounded,
                           accentColor: AppColors.error,
@@ -614,9 +632,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 padding: EdgeInsets.zero,
               ),
               const SizedBox(height: 10),
-              ModernCard(
-                borderRadius: 20,
-                padding: EdgeInsets.zero,
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 14,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(
                   children: [
                     _buildMenuItem(
@@ -626,7 +654,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       subtitle: 'Pemberitahuan laporan & percakapan',
                       onTap: () => context.push('/settings/notifications'),
                     ),
-                    Container(height: 1, color: const Color(0xFFF8FAFC)),
                     _buildMenuItem(
                       icon: Icons.verified_user_outlined,
                       accentColor: const Color(0xFF059669),
@@ -671,36 +698,40 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(
           children: [
             Container(
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: accentColor.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(12),
+                color: accentColor.withOpacity(0.12),
+                shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: accentColor, size: 20),
+              child: Icon(icon, color: accentColor, size: 19),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 13.5,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       color: AppColors.slate900,
                     ),
                   ),
-                  const SizedBox(height: 1),
+                  const SizedBox(height: 2),
                   Text(
                     subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 11,
                       color: AppColors.slate500,
                     ),
                   ),

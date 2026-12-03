@@ -11,7 +11,6 @@ import 'package:suara_siswa/shared/widgets/app_badge.dart';
 import 'package:suara_siswa/shared/widgets/app_button.dart';
 import 'package:suara_siswa/shared/widgets/app_text_field.dart';
 import 'package:suara_siswa/shared/widgets/milestone_stepper.dart';
-import 'package:suara_siswa/shared/widgets/modern_card.dart';
 
 class ReportDetailScreen extends ConsumerStatefulWidget {
   final String reportId;
@@ -26,158 +25,6 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
   final TextEditingController _internalNotesController =
       TextEditingController();
   bool _isSavingNotes = false;
-
-  void _showUpdateStatusSheet(BuildContext context, ReportModel report) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.75,
-            ),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColors.slate300,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Perbarui Status Laporan',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.slate900,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  ...ReportStatus.values.map((status) {
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: AppBadge.status(status),
-                      title: Text(
-                        status.label,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.slate800,
-                        ),
-                      ),
-                      trailing: report.status == status
-                          ? const Icon(Icons.check_circle_rounded,
-                              color: AppColors.primary)
-                          : null,
-                      onTap: () async {
-                        Navigator.pop(ctx);
-                        await ref
-                            .read(reportRepositoryProvider)
-                            .updateReportStatus(
-                              reportId: report.id,
-                              status: status,
-                            );
-                        setState(() {});
-                      },
-                    );
-                  }),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  void _showUpdatePrioritySheet(BuildContext context, ReportModel report) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.75,
-            ),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColors.slate300,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Ubah Tingkat Urgensi',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.slate900,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  ...ReportPriority.values.map((p) {
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: AppBadge.priority(p),
-                      title: Text(
-                        p.label,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.slate800,
-                        ),
-                      ),
-                      trailing: report.priority == p
-                          ? const Icon(Icons.check_circle_rounded,
-                              color: AppColors.primary)
-                          : null,
-                      onTap: () async {
-                        Navigator.pop(ctx);
-                        await ref
-                            .read(reportRepositoryProvider)
-                            .updateReportPriority(
-                              reportId: report.id,
-                              priority: p,
-                            );
-                        setState(() {});
-                      },
-                    );
-                  }),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
 
   int _calculateMilestoneStep(ReportStatus status) {
     switch (status) {
@@ -208,10 +55,11 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
     final reportRepo = ref.watch(reportRepositoryProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF6F7F6),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF6F7F6),
         elevation: 0,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         title: const Text(
           'Detail Laporan',
@@ -227,10 +75,6 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
             onPressed: () => setState(() {}),
           ),
         ],
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
-        ),
       ),
       body: FutureBuilder(
         future: reportRepo.getReportDetail(widget.reportId),
@@ -262,199 +106,295 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
           }
 
           final currentStep = _calculateMilestoneStep(report.status);
+          final isBullying = report.type == ReportType.bullying ||
+              report.category.toLowerCase().contains('bully');
+          final accentColor = isBullying
+              ? const Color(0xFFDC2626)
+              : report.type == ReportType.konseling
+                  ? const Color(0xFF059669)
+                  : report.type == ReportType.kritikSaran
+                      ? const Color(0xFF7C3AED)
+                      : const Color(0xFF2563EB);
 
           return SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ─── 1. Header Card (Code, Urgency, Status, Quick Actions) ──
-                  ModernCard(
-                    borderRadius: 16,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  // ─── Unified Detail Card (Gaya Card List Laporan) ──────────
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 14,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // 1. Header Row (Circle Icon + Category/Type + Status & Priority)
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
+                            Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                color: accentColor.withOpacity(0.12),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                isBullying
+                                    ? Icons.shield_rounded
+                                    : report.type == ReportType.konseling
+                                        ? Icons.volunteer_activism_rounded
+                                        : report.type == ReportType.kritikSaran
+                                            ? Icons.chat_bubble_outline_rounded
+                                            : Icons.lightbulb_rounded,
+                                size: 20,
+                                color: accentColor,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
                             Expanded(
-                              child: Text(
-                                report.reportCode,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.primary,
-                                  letterSpacing: 0.3,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    report.category.isNotEmpty
+                                        ? report.category
+                                        : report.type.label,
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.slate900,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${report.type.label} • ${AppDateFormatter.formatShort(report.createdAt)}',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppColors.slate500,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            AppBadge.status(report.status),
                           ],
                         ),
-                        const SizedBox(height: 8),
-                        Row(
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Text(
-                              'Tingkat Urgensi: ',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.slate500,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            AppBadge.priority(report.priority),
+                            if (isCounselor)
+                              PopupMenuButton<ReportStatus>(
+                                initialValue: report.status,
+                                onSelected: (status) async {
+                                  await ref
+                                      .read(reportRepositoryProvider)
+                                      .updateReportStatus(
+                                        reportId: report.id,
+                                        status: status,
+                                      );
+                                  if (mounted) setState(() {});
+                                },
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                itemBuilder: (ctx) => ReportStatus.values
+                                    .map(
+                                      (s) => PopupMenuItem<ReportStatus>(
+                                        value: s,
+                                        child: Row(
+                                          children: [
+                                            AppBadge.statusIcon(s),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                s.label,
+                                                style: const TextStyle(
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                            if (report.status == s)
+                                              const Icon(
+                                                Icons.check_rounded,
+                                                size: 16,
+                                                color: AppColors.primary,
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AppBadge.status(report.status),
+                                    const SizedBox(width: 2),
+                                    const Icon(
+                                      Icons.arrow_drop_down_rounded,
+                                      size: 18,
+                                      color: AppColors.slate600,
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else
+                              AppBadge.status(report.status),
+                            if (isCounselor)
+                              PopupMenuButton<ReportPriority>(
+                                initialValue: report.priority,
+                                onSelected: (priority) async {
+                                  await ref
+                                      .read(reportRepositoryProvider)
+                                      .updateReportPriority(
+                                        reportId: report.id,
+                                        priority: priority,
+                                      );
+                                  if (mounted) setState(() {});
+                                },
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                itemBuilder: (ctx) => ReportPriority.values
+                                    .map(
+                                      (p) => PopupMenuItem<ReportPriority>(
+                                        value: p,
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                p.label,
+                                                style: const TextStyle(
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                            if (report.priority == p)
+                                              const Icon(
+                                                Icons.check_rounded,
+                                                size: 16,
+                                                color: AppColors.primary,
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AppBadge.priority(report.priority),
+                                    const SizedBox(width: 2),
+                                    const Icon(
+                                      Icons.arrow_drop_down_rounded,
+                                      size: 18,
+                                      color: AppColors.slate600,
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else
+                              AppBadge.priority(report.priority),
                           ],
                         ),
+
+                        const Divider(
+                            height: 24, thickness: 1, color: Color(0xFFF1F5F9)),
+
+                        // 2. Milestone Stepper (Embedded)
+                        MilestoneStepper(
+                          embedded: true,
+                          currentStepIndex: currentStep,
+                          steps: const [
+                            MilestoneStep(title: 'Terkirim'),
+                            MilestoneStep(title: 'Ditinjau'),
+                            MilestoneStep(title: 'Penanganan'),
+                            MilestoneStep(title: 'Selesai'),
+                          ],
+                        ),
+
+                        // 3. Reporter & Student Info (for Counselor)
                         if (isCounselor) ...[
-                          const SizedBox(height: 10),
-                          Container(
-                              height: 1, color: const Color(0xFFF1F5F9)),
-                          const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
+                          const Divider(
+                              height: 24,
+                              thickness: 1,
+                              color: Color(0xFFF1F5F9)),
+                          const Row(
                             children: [
-                              SizedBox(
-                                width: (MediaQuery.of(context).size.width - 68) / 2 > 120
-                                    ? (MediaQuery.of(context).size.width - 68) / 2
-                                    : double.infinity,
-                                child: AppButton(
-                                  text: 'Perbarui Status',
-                                  variant: AppButtonVariant.outline,
-                                  height: 38,
-                                  borderRadius: 10,
-                                  icon: const Icon(Icons.edit_note_rounded,
-                                      size: 15),
-                                  onPressed: () =>
-                                      _showUpdateStatusSheet(context, report),
-                                ),
-                              ),
-                              SizedBox(
-                                width: (MediaQuery.of(context).size.width - 68) / 2 > 120
-                                    ? (MediaQuery.of(context).size.width - 68) / 2
-                                    : double.infinity,
-                                child: AppButton(
-                                  text: 'Ubah Urgensi',
-                                  variant: AppButtonVariant.outline,
-                                  height: 38,
-                                  borderRadius: 10,
-                                  icon: const Icon(Icons.priority_high_rounded,
-                                      size: 15),
-                                  onPressed: () =>
-                                      _showUpdatePrioritySheet(context, report),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  // ─── 2. Milestone Stepper (Progress UI) ─────────────────────
-                  MilestoneStepper(
-                    currentStepIndex: currentStep,
-                    steps: const [
-                      MilestoneStep(title: 'Terkirim'),
-                      MilestoneStep(title: 'Ditinjau'),
-                      MilestoneStep(title: 'Penanganan'),
-                      MilestoneStep(title: 'Selesai'),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-
-                  // ─── 3. Reporter & Student Info (for Counselor) ─────────────
-                  if (isCounselor) ...[
-                    ModernCard(
-                      borderRadius: 16,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(5),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFEFF6FF),
-                                  borderRadius: BorderRadius.circular(7),
-                                ),
-                                child: const Icon(Icons.badge_outlined,
-                                    size: 15, color: Color(0xFF2563EB)),
-                              ),
-                              const SizedBox(width: 8),
-                              const Text(
+                              Icon(Icons.badge_outlined,
+                                  size: 15, color: Color(0xFF2563EB)),
+                              SizedBox(width: 6),
+                              Text(
                                 'Identitas Pelapor (Rahasia BK)',
                                 style: TextStyle(
-                                  fontSize: 13.5,
+                                  fontSize: 12.5,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.slate900,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                           _buildDetailRow(
                               'Nama Siswa', report.studentName ?? '-'),
                           _buildDetailRow('Kelas', report.className ?? '-'),
                           _buildDetailRow('Peran', report.reporterType),
                         ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
 
-                  // ─── 4. Incident Details Card ──────────────────────────────
-                  ModernCard(
-                    borderRadius: 16,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+                        const Divider(
+                            height: 24, thickness: 1, color: Color(0xFFF1F5F9)),
+
+                        // 4. Incident Details & Kronologi
+                        const Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(5),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFEF2F2),
-                                borderRadius: BorderRadius.circular(7),
-                              ),
-                              child: const Icon(Icons.event_note_rounded,
-                                  size: 15, color: AppColors.primary),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text(
+                            Icon(Icons.event_note_rounded,
+                                size: 15, color: AppColors.primary),
+                            SizedBox(width: 6),
+                            Text(
                               'Rincian Kejadian',
                               style: TextStyle(
-                                fontSize: 13.5,
+                                fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.slate900,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         _buildDetailRow('Kategori', report.category),
                         _buildDetailRow(
-                          'Waktu Dilaporkan',
-                          AppDateFormatter.formatDateTimeWibSingleLine(report.createdAt),
+                          'Dilaporkan',
+                          AppDateFormatter.formatDateTimeWibSingleLine(
+                              report.createdAt),
                         ),
                         _buildDetailRow(
-                          'Waktu Kejadian',
-                          AppDateFormatter.formatDateTimeWibSingleLine(report.incidentDate),
+                          'Kejadian',
+                          AppDateFormatter.formatDateTimeWibSingleLine(
+                              report.incidentDate),
                         ),
                         _buildDetailRow('Lokasi', report.incidentLocation),
                         const SizedBox(height: 10),
                         const Text(
                           'Kronologi / Deskripsi:',
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: AppColors.slate800,
                           ),
@@ -462,44 +402,37 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                         const SizedBox(height: 5),
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
                           decoration: BoxDecoration(
                             color: const Color(0xFFF8FAFC),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                                color: const Color(0xFFE2E8F0), width: 1),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             report.description,
                             style: const TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 12,
                               color: AppColors.slate800,
                               height: 1.45,
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
 
-                  // ─── 5. Attachments ────────────────────────────────────────
-                  if (report.attachmentUrls.isNotEmpty) ...[
-                    ModernCard(
-                      borderRadius: 16,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                        // 5. Attachments
+                        if (report.attachmentUrls.isNotEmpty) ...[
+                          const Divider(
+                              height: 24,
+                              thickness: 1,
+                              color: Color(0xFFF1F5F9)),
                           const Row(
                             children: [
                               Icon(Icons.attach_file_rounded,
-                                  size: 16, color: AppColors.primary),
+                                  size: 15, color: AppColors.primary),
                               SizedBox(width: 6),
                               Text(
                                 'Bukti Terlampir',
                                 style: TextStyle(
-                                  fontSize: 13.5,
+                                  fontSize: 12.5,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.slate900,
                                 ),
@@ -526,15 +459,18 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                                         alignment: Alignment.topRight,
                                         children: [
                                           ClipRRect(
-                                            borderRadius: BorderRadius.circular(16),
+                                            borderRadius:
+                                                BorderRadius.circular(12),
                                             child: Image.network(
                                               fullUrl,
                                               fit: BoxFit.contain,
                                             ),
                                           ),
                                           IconButton(
-                                            icon: const Icon(Icons.close_rounded,
-                                                color: Colors.white, size: 28),
+                                            icon: const Icon(
+                                                Icons.close_rounded,
+                                                color: Colors.white,
+                                                size: 28),
                                             onPressed: () => Navigator.pop(ctx),
                                           ),
                                         ],
@@ -543,15 +479,13 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                                   );
                                 },
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(8),
                                   child: Container(
-                                    width: 80,
-                                    height: 80,
+                                    width: 76,
+                                    height: 76,
                                     decoration: BoxDecoration(
                                       color: const Color(0xFFF1F5F9),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                          color: const Color(0xFFE2E8F0)),
+                                      borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Stack(
                                       fit: StackFit.expand,
@@ -559,7 +493,8 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                                         Image.network(
                                           fullUrl,
                                           fit: BoxFit.cover,
-                                          errorBuilder: (context, error, stackTrace) =>
+                                          errorBuilder: (context, error,
+                                                  stackTrace) =>
                                               const Center(
                                             child: Icon(
                                                 Icons.broken_image_rounded,
@@ -574,12 +509,12 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                                             decoration: BoxDecoration(
                                               color: Colors.black54,
                                               borderRadius:
-                                                  BorderRadius.circular(6),
+                                                  BorderRadius.circular(5),
                                             ),
                                             child: const Icon(
                                                 Icons.fullscreen_rounded,
                                                 color: Colors.white,
-                                                size: 13),
+                                                size: 12),
                                           ),
                                         ),
                                       ],
@@ -590,29 +525,23 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                             }).toList(),
                           ),
                         ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
 
-                  // ─── 6. Internal Counselor Notes (for Counselor) ────────────
-                  if (isCounselor) ...[
-                    ModernCard(
-                      borderRadius: 16,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                        // 6. Internal Counselor Notes
+                        if (isCounselor) ...[
+                          const Divider(
+                              height: 24,
+                              thickness: 1,
+                              color: Color(0xFFF1F5F9)),
                           const Row(
                             children: [
                               Icon(Icons.lock_person_outlined,
-                                  size: 16, color: Color(0xFFD97706)),
-                              SizedBox(width: 8),
+                                  size: 15, color: Color(0xFFD97706)),
+                              SizedBox(width: 6),
                               Expanded(
                                 child: Text(
                                   'Catatan Internal Guru BK (Rahasia)',
                                   style: TextStyle(
-                                    fontSize: 13.5,
+                                    fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.slate900,
                                   ),
@@ -620,7 +549,7 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 3),
                           const Text(
                             'Catatan ini tidak dapat dilihat oleh siswa pelapor.',
                             style: TextStyle(
@@ -628,10 +557,11 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                               color: AppColors.slate500,
                             ),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                           AppTextField(
                             label: 'Tulis Catatan / Tindak Lanjut',
-                            hint: 'Koordinasi dengan wali kelas, orang tua, dll.',
+                            hint:
+                                'Koordinasi dengan wali kelas, orang tua, dll.',
                             controller: _internalNotesController,
                             maxLines: 3,
                           ),
@@ -642,8 +572,8 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                               text: 'Simpan Catatan',
                               isLoading: _isSavingNotes,
                               width: 140,
-                              height: 38,
-                              borderRadius: 10,
+                              height: 36,
+                              borderRadius: 8,
                               onPressed: () async {
                                 final messenger = ScaffoldMessenger.of(context);
                                 setState(() => _isSavingNotes = true);
@@ -672,18 +602,18 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                             ),
                           ),
                         ],
-                      ),
+                      ],
                     ),
-                    const SizedBox(height: 10),
-                  ],
+                  ),
+                  const SizedBox(height: 14),
 
-                  // ─── 7. Chat Action Button ────────────────────────────────────
+                  // ─── 7. Chat Action Button ──────────────────────────────────
                   AppButton(
                     text: 'Buka Percakapan / Konseling',
                     icon: const Icon(Icons.chat_bubble_outline_rounded,
                         size: 17, color: Colors.white),
-                    height: 44,
-                    borderRadius: 12,
+                    height: 46,
+                    borderRadius: 10,
                     onPressed: () {
                       final chatRoute = isCounselor
                           ? '/counselor/reports/${report.id}/chat'

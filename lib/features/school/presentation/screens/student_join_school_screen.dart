@@ -162,44 +162,39 @@ class _StudentJoinSchoolScreenState
     final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF6F8FA),
       appBar: AppBar(
+        backgroundColor: const Color(0xFFF6F8FA),
+        elevation: 0,
+        scrolledUnderElevation: 0,
         title: const Text('Gabung ke Sekolah'),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.infoLight,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.infoBorder),
-                  ),
-                  child: const Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.shield_outlined, color: AppColors.info, size: 20),
-                      SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Data laporan dan aspirasi Anda hanya akan terhubung dengan Guru BK di sekolah ini. Identitas Anda dijaga secara ketat dan aman.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textPrimary,
-                            height: 1.45,
-                          ),
+                const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.shield_outlined, color: AppColors.info, size: 18),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Data laporan dan aspirasi Anda hanya terhubung dengan Guru BK di sekolah ini dan dijaga kerahasiaannya.',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.slate600,
+                          height: 1.45,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 22),
 
                 if (authState.errorMessage != null) ...[
                   Container(
