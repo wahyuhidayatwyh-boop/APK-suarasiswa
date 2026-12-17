@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { Env, Variables, User, SchoolMembership, School, CounselorProfile, StudentProfile } from '../types';
-import { signJwt } from '../utils/security';
+import { signJwt, getJwtSecret } from '../utils/security';
 import { successResponse, errorResponse } from '../utils/response';
 import { authMiddleware } from '../middleware/auth';
 
@@ -121,7 +121,7 @@ auth.post('/google', async (c) => {
   }
 
   // 3. Issue JWT Token
-  const secret = c.env.JWT_SECRET || 'suarasiswa_default_secret_fallback';
+  const secret = getJwtSecret(c.env);
   const token = await signJwt(
     {
       sub: user.id,

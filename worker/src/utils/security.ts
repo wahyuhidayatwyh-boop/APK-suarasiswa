@@ -1,5 +1,18 @@
 // Pure Web Crypto API implementation of HMAC-SHA256 JWT
 
+/**
+ * Returns the configured JWT signing secret or throws if missing.
+ */
+export function getJwtSecret(env: { JWT_SECRET?: string }): string {
+  const secret = env.JWT_SECRET?.trim();
+  if (!secret) {
+    throw new Error(
+      'JWT_SECRET is not configured. Set it in .dev.vars (local) or via `wrangler secret put JWT_SECRET` (production).'
+    );
+  }
+  return secret;
+}
+
 function base64UrlEncode(str: string): string {
   const base64 = btoa(str);
   return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

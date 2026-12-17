@@ -1,6 +1,6 @@
 import { MiddlewareHandler } from 'hono';
 import { Env, Variables, User } from '../types';
-import { verifyJwt } from '../utils/security';
+import { verifyJwt, getJwtSecret } from '../utils/security';
 import { errorResponse } from '../utils/response';
 
 export const authMiddleware: MiddlewareHandler<{ Bindings: Env; Variables: Variables }> = async (c, next) => {
@@ -10,7 +10,7 @@ export const authMiddleware: MiddlewareHandler<{ Bindings: Env; Variables: Varia
   }
 
   const token = authHeader.substring(7).trim();
-  const secret = c.env.JWT_SECRET || 'suarasiswa_default_secret_fallback';
+  const secret = getJwtSecret(c.env);
   const payload = await verifyJwt(token, secret);
 
   if (!payload || !payload.sub) {
