@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../constants/api_endpoints.dart';
 import '../storage/storage_service.dart';
 import 'api_response.dart';
+import 'resilient_http.dart';
 
 class ApiClient {
   final Dio _dio;
@@ -15,9 +16,9 @@ class ApiClient {
             Dio(
               BaseOptions(
                 baseUrl: ApiEndpoints.baseUrl,
-                connectTimeout: const Duration(seconds: 15),
-                receiveTimeout: const Duration(seconds: 15),
-                sendTimeout: const Duration(seconds: 15),
+                connectTimeout: const Duration(seconds: 30),
+                receiveTimeout: const Duration(seconds: 30),
+                sendTimeout: const Duration(seconds: 30),
                 headers: {
                   'Content-Type': 'application/json',
                   'Accept': 'application/json',
@@ -41,8 +42,38 @@ class ApiClient {
 
           return handler.next(options);
         },
-        onError: (DioException error, handler) {
-          // Normalize error handling
+        onError: (DioException error, handler) async {
+          final attempt = (error.requestOptions.extra['_retry'] as int?) ?? 0;
+          final isConnectionLevelError =
+              error.type == DioExceptionType.connectionTimeout ||
+                  error.type == DioExceptionType.connectionError ||
+                  error.type == DioExceptionType.badCertificate ||
+                  error.type == DioExceptionType.unknown;
+          final isNonJsonBlockResponse =
+              error.type == DioExceptionType.badResponse &&
+                  error.response?.data is! Map<String, dynamic>;
+          final isSafeGetTimeout =
+              error.requestOptions.method.toUpperCase() == 'GET' &&
+                  error.type == DioExceptionType.receiveTimeout;
+          final isMultipart = error.requestOptions.data is FormData;
+
+          if (!isMultipart &&
+              attempt < 2 &&
+              (isConnectionLevelError ||
+                  isNonJsonBlockResponse ||
+                  isSafeGetTimeout)) {
+            invalidateHostDnsAndPreferDoh(error.requestOptions.uri.host);
+            await Future.delayed(Duration(milliseconds: 450 * (attempt + 1)));
+            final retryOptions = error.requestOptions;
+            retryOptions.extra['_retry'] = attempt + 1;
+            try {
+              final response = await _dio.fetch(retryOptions);
+              return handler.resolve(response);
+            } on DioException catch (retryErr) {
+              return handler.next(retryErr);
+            }
+          }
+
           return handler.next(error);
         },
       ),
@@ -173,10 +204,13 @@ class ApiClient {
     if (error.response?.data is Map<String, dynamic>) {
       return ApiResponse<T>.fromJson(error.response!.data as Map<String, dynamic>, null);
     }
-    String message = 'Terjadi kendala jaringan. Periksa koneksi internet Anda.';
+    String message = 'Terjadi kendala jaringan. Periksa koneksi internet atau ganti jaringan seluler/WiFi Anda.';
     if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout) {
-      message = 'Waktu permintaan habis. Silakan coba kembali.';
+        error.type == DioExceptionType.receiveTimeout ||
+        error.type == DioExceptionType.sendTimeout) {
+      message = 'Waktu koneksi habis. Pastikan jaringan seluler/WiFi aktif dan coba kembali.';
+    } else if (error.type == DioExceptionType.connectionError) {
+      message = 'Tidak dapat terhubung ke server. Periksa koneksi kuota seluler atau WiFi Anda.';
     }
     return ApiResponse.failure('NETWORK_ERROR', message);
   }

@@ -42,6 +42,7 @@ class SuaraSiswaTopBar extends ConsumerWidget implements PreferredSizeWidget {
               'assets/images/logo.png',
               width: 24,
               height: 24,
+              cacheWidth: 96,
               fit: BoxFit.contain,
               errorBuilder: (context, error, stackTrace) => const Icon(
                 Icons.shield_rounded,

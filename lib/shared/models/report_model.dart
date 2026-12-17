@@ -92,6 +92,7 @@ class ReportModel {
   final ReportStatus status;
   final List<String> attachmentUrls;
   final String? internalCounselorNotes;
+  final bool isIdentityHidden;
   final DateTime createdAt;
   final DateTime? resolvedAt;
 
@@ -112,6 +113,7 @@ class ReportModel {
     this.status = ReportStatus.submitted,
     this.attachmentUrls = const [],
     this.internalCounselorNotes,
+    this.isIdentityHidden = false,
     required this.createdAt,
     this.resolvedAt,
   });
@@ -137,6 +139,12 @@ class ReportModel {
               .toList() ??
           [],
       internalCounselorNotes: json['internal_counselor_notes'] as String?,
+      isIdentityHidden: json['is_identity_hidden'] == true ||
+          json['is_identity_hidden'] == 1 ||
+          json['hide_identity'] == true ||
+          json['hide_identity'] == 1 ||
+          json['student_hide_identity'] == 1 ||
+          (json['reporter_type'] as String?)?.toLowerCase() == 'anonymous',
       createdAt: AppDateFormatter.parseDateTime(json['created_at']),
       resolvedAt: AppDateFormatter.tryParseDateTime(json['resolved_at']),
     );
@@ -185,6 +193,7 @@ class ReportModel {
     ReportStatus? status,
     List<String>? attachmentUrls,
     String? internalCounselorNotes,
+    bool? isIdentityHidden,
     DateTime? createdAt,
     DateTime? resolvedAt,
   }) {
@@ -206,6 +215,7 @@ class ReportModel {
       attachmentUrls: attachmentUrls ?? this.attachmentUrls,
       internalCounselorNotes:
           internalCounselorNotes ?? this.internalCounselorNotes,
+      isIdentityHidden: isIdentityHidden ?? this.isIdentityHidden,
       createdAt: createdAt ?? this.createdAt,
       resolvedAt: resolvedAt ?? this.resolvedAt,
     );

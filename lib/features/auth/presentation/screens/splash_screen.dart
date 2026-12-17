@@ -52,8 +52,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       return;
     }
 
-    // Check user session
-    await ref.read(authControllerProvider.notifier).checkSession();
+    try {
+      // Check user session safely so storage/network errors never crash startup
+      await ref.read(authControllerProvider.notifier).checkSession();
+    } catch (e) {
+      debugPrint('Splash checkSession error: $e');
+    }
     if (!mounted) return;
 
     final authState = ref.read(authControllerProvider);
@@ -118,6 +122,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                               child: Image.asset(
                                 'assets/images/logo.png',
                                 fit: BoxFit.contain,
+                                cacheWidth: 256,
                               ),
                             ),
                           ),

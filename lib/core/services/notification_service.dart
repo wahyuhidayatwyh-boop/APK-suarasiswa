@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,7 +14,7 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _notificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
-  static const String channelId = 'suara_siswa_channel_v1';
+  static const String channelId = 'suara_siswa_channel_v2';
   static const String channelName = 'Pemberitahuan SuaraSiswa';
   static const String channelDescription =
       'Notifikasi pesan baru, laporan masuk, dan info penting sekolah';
@@ -24,7 +25,7 @@ class NotificationService {
     if (_isInitialized) return;
 
     const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@drawable/ic_stat_suara_siswa');
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
@@ -60,11 +61,23 @@ class NotificationService {
         ),
       );
 
-      // Request notification permission (Android 13+)
-      await androidNotificationPlugin.requestNotificationsPermission();
+      // Channel created cleanly; runtime permission dialog is deferred until after runApp()
     }
 
     _isInitialized = true;
+  }
+
+  /// Safely request runtime notification permission once the UI/Activity is active.
+  Future<void> requestPermission() async {
+    try {
+      if (!_isInitialized) await init();
+      final androidNotificationPlugin =
+          _notificationsPlugin.resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      await androidNotificationPlugin?.requestNotificationsPermission();
+    } catch (e) {
+      debugPrint('Notification permission request error: $e');
+    }
   }
 
   Future<void> showNotification({
@@ -81,6 +94,9 @@ class NotificationService {
       channelId,
       channelName,
       channelDescription: channelDescription,
+      icon: '@drawable/ic_stat_suara_siswa',
+      largeIcon: DrawableResourceAndroidBitmap('@drawable/ic_notif_large'),
+      color: Color(0xFFD92D20),
       importance: Importance.max,
       priority: Priority.high,
       showWhen: true,

@@ -40,13 +40,15 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setSheetState) {
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 16,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-              ),
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 16,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                ),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -213,10 +215,13 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                     ),
                     const SizedBox(height: 14),
 
-                    // Status (Draft vs Published)
-                    Row(
+                    // Status (Draft vs Published) - Wrap prevents horizontal overflow
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        const Text('Status: ',
+                        const Text('Status:',
                             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                         ChoiceChip(
                           label: const Text('Langsung Terbitkan'),
@@ -224,7 +229,6 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                           onSelected: (_) => setSheetState(
                               () => selectedStatus = ContentStatus.published),
                         ),
-                        const SizedBox(width: 8),
                         ChoiceChip(
                           label: const Text('Simpan Draft'),
                           selected: selectedStatus == ContentStatus.draft,
@@ -238,11 +242,13 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                     Row(
                       children: [
                         Expanded(
+                          flex: 2,
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              minimumSize: const Size(0, 46),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                             onPressed: () {
@@ -279,18 +285,29 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                                 ),
                               );
                             },
-                            child: const Text('Pratinjau'),
+                            child: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Pratinjau', maxLines: 1),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          flex: 2,
+                          flex: 3,
                           child: AppButton(
                             text: 'Simpan ke Server',
                             onPressed: () async {
                               final title = titleController.text.trim();
                               final shortDesc = shortDescController.text.trim();
-                              if (title.isEmpty || shortDesc.isEmpty) return;
+                              if (title.isEmpty || shortDesc.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Judul dan deskripsi singkat wajib diisi.'),
+                                    backgroundColor: AppColors.primary,
+                                  ),
+                                );
+                                return;
+                              }
 
                               Navigator.pop(ctx);
 
@@ -299,7 +316,7 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                                 fullBody = '$fullBody\n\n### Langkah & Panduan:\n${stepsController.text.trim()}';
                               }
 
-                              await ref.read(contentRepositoryProvider).createContent(
+                              final res = await ref.read(contentRepositoryProvider).createContent(
                                     type: selectedType,
                                     title: title,
                                     shortDescription: shortDesc,
@@ -307,6 +324,16 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                                     imageUrl: imageUrl,
                                     status: selectedStatus,
                                   );
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(res.success
+                                        ? 'Materi edukasi berhasil disimpan.'
+                                        : 'Gagal menyimpan materi: ${res.error?.message ?? "Coba lagi"}'),
+                                    backgroundColor: res.success ? AppColors.success : AppColors.error,
+                                  ),
+                                );
+                              }
                               setState(() {});
                             },
                           ),
@@ -316,6 +343,7 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                   ],
                 ),
               ),
+            ),
             );
           },
         );
@@ -353,13 +381,15 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setSheetState) {
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 16,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-              ),
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 16,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                ),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -531,10 +561,13 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                     ),
                     const SizedBox(height: 14),
 
-                    // Status (Draft vs Published)
-                    Row(
+                    // Status (Draft vs Published) - Wrap prevents horizontal overflow
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        const Text('Status: ',
+                        const Text('Status:',
                             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                         ChoiceChip(
                           label: const Text('Terbitkan'),
@@ -542,7 +575,6 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                           onSelected: (_) => setSheetState(
                               () => selectedStatus = ContentStatus.published),
                         ),
-                        const SizedBox(width: 8),
                         ChoiceChip(
                           label: const Text('Draft'),
                           selected: selectedStatus == ContentStatus.draft,
@@ -556,26 +588,39 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                     Row(
                       children: [
                         Expanded(
+                          flex: 2,
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              minimumSize: const Size(0, 46),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                             onPressed: () => Navigator.pop(ctx),
-                            child: const Text('Batal'),
+                            child: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Batal', maxLines: 1),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          flex: 2,
+                          flex: 3,
                           child: AppButton(
                             text: 'Simpan Perubahan',
                             onPressed: () async {
                               final title = titleController.text.trim();
                               final shortDesc = shortDescController.text.trim();
-                              if (title.isEmpty || shortDesc.isEmpty) return;
+                              if (title.isEmpty || shortDesc.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Judul dan deskripsi singkat wajib diisi.'),
+                                    backgroundColor: AppColors.primary,
+                                  ),
+                                );
+                                return;
+                              }
 
                               Navigator.pop(ctx);
 
@@ -618,6 +663,7 @@ class _CounselorContentScreenState extends ConsumerState<CounselorContentScreen>
                   ],
                 ),
               ),
+            ),
             );
           },
         );

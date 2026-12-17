@@ -38,6 +38,9 @@ abstract class AuthRepository {
   });
 
   Future<ApiResponse<Map<String, dynamic>>> getSession();
+  Future<ApiResponse<StudentProfileModel>> updateStudentPrivacy({
+    required bool hideIdentity,
+  });
   Future<void> logout();
 }
 
@@ -311,6 +314,19 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<ApiResponse<StudentProfileModel>> updateStudentPrivacy({
+    required bool hideIdentity,
+  }) async {
+    await Future.delayed(const Duration(milliseconds: 250));
+    if (_mockStudentProfile == null) {
+      return ApiResponse.failure('NOT_FOUND', 'Profil siswa tidak ditemukan.');
+    }
+    _mockStudentProfile =
+        _mockStudentProfile!.copyWith(hideIdentity: hideIdentity);
+    return ApiResponse.success(_mockStudentProfile!);
+  }
+
+  @override
   Future<void> logout() async {
     _mockUser = null;
     _mockMembership = null;
@@ -449,6 +465,18 @@ class ApiAuthRepository implements AuthRepository {
       }
     }
     return res;
+  }
+
+  @override
+  Future<ApiResponse<StudentProfileModel>> updateStudentPrivacy({
+    required bool hideIdentity,
+  }) async {
+    return await _apiClient.post<StudentProfileModel>(
+      '/api/students/me/privacy',
+      data: {'hide_identity': hideIdentity},
+      fromJsonT: (data) =>
+          StudentProfileModel.fromJson(Map<String, dynamic>.from(data as Map)),
+    );
   }
 
   @override

@@ -353,7 +353,10 @@ class _ReportDetailScreenState extends ConsumerState<ReportDetailScreen> {
                           ),
                           const SizedBox(height: 8),
                           _buildDetailRow(
-                              'Nama Siswa', report.studentName ?? '-'),
+                              'Nama Siswa',
+                              report.isIdentityHidden
+                                  ? 'Siswa Anonim (Disembunyikan Siswa)'
+                                  : (report.studentName ?? '-')),
                           _buildDetailRow('Kelas', report.className ?? '-'),
                           _buildDetailRow('Peran', report.reporterType),
                         ],

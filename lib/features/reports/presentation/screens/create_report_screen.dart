@@ -34,6 +34,9 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
   final List<String> _attachments = [];
   bool _isSubmitting = false;
   bool _isUploading = false;
+  bool _isSavingPrivacy = false;
+  bool? _hideIdentitySelection;
+  Future<bool>? _pendingPrivacySave;
 
   final Map<ReportType, List<String>> _categoriesByType = {
     ReportType.bullying: [
@@ -122,6 +125,16 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
 
     setState(() => _isSubmitting = true);
     try {
+      if (_pendingPrivacySave != null) {
+        try {
+          await _pendingPrivacySave;
+        } catch (_) {}
+      }
+
+      final effectiveHideIdentity = _hideIdentitySelection ??
+          ref.read(authControllerProvider).studentProfile?.hideIdentity ??
+          false;
+
       final response = await ref.read(reportRepositoryProvider).createReport(
             type: _selectedType,
             category: _selectedCategory,
@@ -130,6 +143,7 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
             incidentLocation: finalLocation,
             priority: _selectedPriority,
             reporterType: finalReporterType,
+            hideIdentity: effectiveHideIdentity,
             attachmentUrls: _attachments,
           );
 
@@ -911,7 +925,115 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // ─── 4. Submit Button ─────────────────────────────────────────
+                // ─── 4. Student Identity Visibility Control ───────────────────
+                Builder(
+                  builder: (context) {
+                    final hideIdentity = _hideIdentitySelection ??
+                        ref.watch(authControllerProvider).studentProfile?.hideIdentity ??
+                        false;
+                    return Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: hideIdentity
+                              ? AppColors.primary.withOpacity(0.35)
+                              : const Color(0xFFEDF2F7),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            hideIdentity
+                                ? Icons.visibility_off_rounded
+                                : Icons.badge_outlined,
+                            size: 20,
+                            color: hideIdentity
+                                ? AppColors.primary
+                                : const Color(0xFF2563EB),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Mode Anonim (Sembunyikan Nama)',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.slate900,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  hideIdentity
+                                      ? 'Status saat ini: AKTIF — Guru BK hanya melihat "Siswa Anonim".'
+                                      : 'Status saat ini: NONAKTIF — Guru BK melihat nama asli & kelas Anda.',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: hideIdentity
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                    color: hideIdentity
+                                        ? AppColors.primary
+                                        : AppColors.slate500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Switch.adaptive(
+                            activeColor: AppColors.primary,
+                            value: hideIdentity,
+                            onChanged: _isSavingPrivacy
+                                ? null
+                                : (val) async {
+                                    final messenger =
+                                        ScaffoldMessenger.of(context);
+                                    setState(() {
+                                      _hideIdentitySelection = val;
+                                      _isSavingPrivacy = true;
+                                    });
+                                    final future = ref
+                                        .read(authControllerProvider.notifier)
+                                        .updateStudentIdentityPrivacy(val);
+                                    _pendingPrivacySave = future;
+                                    final ok = await future;
+                                    if (identical(_pendingPrivacySave, future)) {
+                                      _pendingPrivacySave = null;
+                                    }
+                                    if (!mounted) return;
+                                    setState(() => _isSavingPrivacy = false);
+                                    messenger.clearSnackBars();
+                                    messenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          ok
+                                              ? (val
+                                                  ? 'Mode Anonim AKTIF: nama Anda disembunyikan dari Guru BK.'
+                                                  : 'Mode Anonim NONAKTIF: nama asli Anda ditampilkan ke Guru BK.')
+                                              : 'Mode anonim laporan ini akan dikirim langsung saat tombol Kirim ditekan.',
+                                        ),
+                                        backgroundColor: ok
+                                            ? AppColors.success
+                                            : AppColors.slate800,
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  },
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+
+                // ─── 5. Submit Button ─────────────────────────────────────────
                 AppButton(
                   text: 'Kirim Laporan ke Guru BK',
                   icon: const Icon(Icons.send_rounded,

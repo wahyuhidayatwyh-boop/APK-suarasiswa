@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Context, Hono } from 'hono';
 import { Env, Variables, School, SchoolClass, StudentProfile, SchoolMembership } from '../types';
 import { successResponse, errorResponse } from '../utils/response';
 import { authMiddleware } from '../middleware/auth';
@@ -62,10 +62,10 @@ students.post('/join', authMiddleware, async (c) => {
     .bind(membershipId, school.id, user.id, 'STUDENT', 0, 'ACTIVE', now, now, now)
     .run();
 
-  // 5. Create Student Profile with class_id = NULL
+  // 5. Create Student Profile with class_id = NULL and hide_identity = 0
   const profileId = `STU_${crypto.randomUUID().substring(0, 8).toUpperCase()}`;
   await c.env.DB.prepare(
-    'INSERT INTO student_profiles (id, user_id, school_id, class_id, student_id, name, phone, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?)'
+    'INSERT INTO student_profiles (id, user_id, school_id, class_id, student_id, name, phone, hide_identity, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?, ?, 0, ?, ?)'
   )
     .bind(profileId, user.id, school.id, body.student_id.trim(), body.student_name.trim(), body.phone || null, now, now)
     .run();
@@ -97,6 +97,7 @@ students.post('/join', authMiddleware, async (c) => {
     student_id: body.student_id.trim(),
     name: body.student_name.trim(),
     phone: body.phone || null,
+    hide_identity: 0,
     created_at: now,
     updated_at: now,
     class_name: null,
@@ -212,5 +213,39 @@ students.post('/leave-class', authMiddleware, schoolContextMiddleware(true), req
 
   return successResponse(c, updatedProfile);
 });
+
+// Toggle student identity visibility toward Guru BK (show vs hide name)
+const updateStudentPrivacyHandler = async (c: Context<{ Bindings: Env; Variables: Variables }>) => {
+  const user = c.get('user');
+  const membership = c.get('membership')!;
+  const body = await c.req.json<{ hide_identity?: boolean | number }>();
+
+  const hideFlag = body.hide_identity === true || body.hide_identity === 1 ? 1 : 0;
+  const now = new Date().toISOString();
+
+  await c.env.DB.prepare(
+    'UPDATE student_profiles SET hide_identity = ?, updated_at = ? WHERE user_id = ? AND school_id = ?'
+  )
+    .bind(hideFlag, now, user.id, membership.school_id)
+    .run();
+
+  const updatedProfile = await c.env.DB.prepare(`
+    SELECT s.*, c.name as class_name
+    FROM student_profiles s
+    LEFT JOIN classes c ON c.id = s.class_id
+    WHERE s.user_id = ? AND s.school_id = ?
+  `)
+    .bind(user.id, membership.school_id)
+    .first<StudentProfile & { class_name: string | null }>();
+
+  if (!updatedProfile) {
+    return errorResponse(c, 'NOT_FOUND', 'Profil siswa tidak ditemukan.', 404);
+  }
+
+  return successResponse(c, updatedProfile);
+};
+
+students.patch('/me/privacy', authMiddleware, schoolContextMiddleware(true), requireStudent, updateStudentPrivacyHandler);
+students.post('/me/privacy', authMiddleware, schoolContextMiddleware(true), requireStudent, updateStudentPrivacyHandler);
 
 export default students;

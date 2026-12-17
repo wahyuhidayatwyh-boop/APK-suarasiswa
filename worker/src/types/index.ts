@@ -61,10 +61,11 @@ export interface StudentProfile {
   id: string;
   user_id: string;
   school_id: string;
-  class_id: string;
+  class_id: string | null;
   student_id: string; // NIS
   name: string;
   phone?: string | null;
+  hide_identity?: number; // 0 = Tampilkan nama ke Guru BK, 1 = Sembunyikan nama (Anonim)
   created_at: string;
   updated_at: string;
 }
@@ -94,6 +95,7 @@ export interface Report {
   reporter_type: string;
   priority: string;
   status: string;
+  hide_identity?: number;
   internal_notes?: string | null;
   created_at: string;
   updated_at: string;

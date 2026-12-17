@@ -20,6 +20,8 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  bool _isSavingPrivacy = false;
+
   void _showLogoutDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -621,6 +623,106 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ],
                     ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ],
+
+              // ─── 5c. Privacy & Identity Control (For Student) ───────────────
+              if (!isCounselor && student != null) ...[
+                SectionHeader(
+                  title: 'Privasi Identitas ke Guru BK',
+                  padding: EdgeInsets.zero,
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 14,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: SwitchListTile.adaptive(
+                    activeColor: AppColors.primary,
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    secondary: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: student.hideIdentity
+                            ? AppColors.primary.withOpacity(0.12)
+                            : const Color(0xFF059669).withOpacity(0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        student.hideIdentity
+                            ? Icons.visibility_off_rounded
+                            : Icons.visibility_rounded,
+                        color: student.hideIdentity
+                            ? AppColors.primary
+                            : const Color(0xFF059669),
+                        size: 19,
+                      ),
+                    ),
+                    title: const Text(
+                      'Mode Anonim (Sembunyikan Nama)',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.slate900,
+                      ),
+                    ),
+                    subtitle: Text(
+                      student.hideIdentity
+                          ? 'Status saat ini: AKTIF — Nama & kelas Anda disembunyikan sebagai "Siswa Anonim" di Guru BK.'
+                          : 'Status saat ini: NONAKTIF — Nama asli & kelas Anda terlihat oleh Guru BK.',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: student.hideIdentity
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        color: student.hideIdentity
+                            ? AppColors.primary
+                            : AppColors.slate500,
+                        height: 1.35,
+                      ),
+                    ),
+                    value: student.hideIdentity,
+                    onChanged: _isSavingPrivacy
+                        ? null
+                        : (value) async {
+                            final messenger = ScaffoldMessenger.of(context);
+                            setState(() => _isSavingPrivacy = true);
+                            final ok = await ref
+                                .read(authControllerProvider.notifier)
+                                .updateStudentIdentityPrivacy(value);
+                            if (!mounted) return;
+                            setState(() => _isSavingPrivacy = false);
+                            messenger.clearSnackBars();
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ok
+                                      ? (value
+                                          ? 'Mode Anonim AKTIF: identitas Anda kini disembunyikan dari Guru BK.'
+                                          : 'Mode Anonim NONAKTIF: nama asli Anda kini ditampilkan ke Guru BK.')
+                                      : (ref
+                                              .read(authControllerProvider)
+                                              .errorMessage ??
+                                          'Gagal memperbarui pengaturan privasi.'),
+                                ),
+                                backgroundColor:
+                                    ok ? AppColors.success : AppColors.error,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
                   ),
                 ),
                 const SizedBox(height: 20),

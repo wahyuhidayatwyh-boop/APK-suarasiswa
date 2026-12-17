@@ -158,6 +158,7 @@ class StudentProfileModel {
   final String studentId; // NIS
   final String name;
   final String? phone;
+  final bool hideIdentity;
 
   StudentProfileModel({
     required this.id,
@@ -168,6 +169,7 @@ class StudentProfileModel {
     required this.studentId,
     required this.name,
     this.phone,
+    this.hideIdentity = false,
   });
 
   bool get hasClass => classId != null && classId!.isNotEmpty;
@@ -181,6 +183,7 @@ class StudentProfileModel {
     String? studentId,
     String? name,
     String? phone,
+    bool? hideIdentity,
     bool clearClass = false,
   }) {
     return StudentProfileModel(
@@ -192,10 +195,12 @@ class StudentProfileModel {
       studentId: studentId ?? this.studentId,
       name: name ?? this.name,
       phone: phone ?? this.phone,
+      hideIdentity: hideIdentity ?? this.hideIdentity,
     );
   }
 
   factory StudentProfileModel.fromJson(Map<String, dynamic> json) {
+    final rawHide = json['hide_identity'];
     return StudentProfileModel(
       id: json['id'] as String? ?? '',
       userId: json['user_id'] as String? ?? '',
@@ -205,6 +210,7 @@ class StudentProfileModel {
       studentId: json['student_id'] as String? ?? '',
       name: json['name'] as String? ?? '',
       phone: json['phone'] as String?,
+      hideIdentity: rawHide == 1 || rawHide == true,
     );
   }
 
@@ -218,6 +224,7 @@ class StudentProfileModel {
       'student_id': studentId,
       'name': name,
       'phone': phone,
+      'hide_identity': hideIdentity ? 1 : 0,
     };
   }
 }

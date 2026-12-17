@@ -214,6 +214,32 @@ class AuthController extends StateNotifier<AuthState> {
     state = state.copyWith(studentProfile: profile);
   }
 
+  Future<bool> updateStudentIdentityPrivacy(bool hideIdentity) async {
+    final previous = state.studentProfile;
+    if (previous != null) {
+      state = state.copyWith(
+        studentProfile: previous.copyWith(hideIdentity: hideIdentity),
+        clearError: true,
+      );
+    }
+
+    final response =
+        await _repository.updateStudentPrivacy(hideIdentity: hideIdentity);
+    if (response.success && response.data != null) {
+      state = state.copyWith(studentProfile: response.data);
+      return true;
+    } else {
+      if (previous != null) {
+        state = state.copyWith(
+          studentProfile: previous,
+          errorMessage: response.error?.message ??
+              'Gagal memperbarui pengaturan privasi identitas.',
+        );
+      }
+      return false;
+    }
+  }
+
   void clearStudentClass() {
     final updated = state.studentProfile?.copyWith(clearClass: true);
     state = state.copyWith(studentProfile: updated);

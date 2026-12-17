@@ -29,6 +29,7 @@ class ApiEndpoints {
   // Students
   static const String studentJoin = '/api/students/join';
   static const String studentMe = '/api/students/me';
+  static const String studentPrivacy = '/api/students/me/privacy';
 
   // Counselors
   static const String counselors = '/api/counselors';

@@ -219,5 +219,31 @@ void main() {
       expect(stateAfterLeave.studentProfile?.hasClass, isFalse);
       expect(stateAfterLeave.hasSchool, isTrue); // School membership is strictly preserved
     });
+
+    test('Student can toggle hideIdentity privacy setting for counselor visibility', () async {
+      final authController = container.read(authControllerProvider.notifier);
+
+      await authController.loginWithGoogle(
+        googleUid: 'google_student_priv_01',
+        email: 'priv@student.sch.id',
+        name: 'Siswa Privasi',
+      );
+
+      final joined = await authController.joinSchoolAsStudent(
+        schoolCode: 'SMK-TN82',
+        studentId: '99124',
+        studentName: 'Siswa Privasi',
+      );
+      expect(joined, isTrue);
+      expect(container.read(authControllerProvider).studentProfile?.hideIdentity, isFalse);
+
+      final hiddenOk = await authController.updateStudentIdentityPrivacy(true);
+      expect(hiddenOk, isTrue);
+      expect(container.read(authControllerProvider).studentProfile?.hideIdentity, isTrue);
+
+      final shownOk = await authController.updateStudentIdentityPrivacy(false);
+      expect(shownOk, isTrue);
+      expect(container.read(authControllerProvider).studentProfile?.hideIdentity, isFalse);
+    });
   });
 }

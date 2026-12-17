@@ -28,16 +28,28 @@ messages.get('/:id/messages', async (c) => {
   }
 
   const rows = await c.env.DB.prepare(`
-    SELECT m.*, u.name as sender_name, u.photo_url as sender_photo,
+    SELECT m.*,
+           CASE
+             WHEN COALESCE(sm.role, 'STUDENT') != 'COUNSELOR' AND ? = 'COUNSELOR' AND (COALESCE(r.hide_identity, 0) = 1 OR COALESCE(sp.hide_identity, 0) = 1 OR r.reporter_type = 'anonymous')
+               THEN 'Siswa Anonim'
+             ELSE u.name
+           END as sender_name,
+           CASE
+             WHEN COALESCE(sm.role, 'STUDENT') != 'COUNSELOR' AND ? = 'COUNSELOR' AND (COALESCE(r.hide_identity, 0) = 1 OR COALESCE(sp.hide_identity, 0) = 1 OR r.reporter_type = 'anonymous')
+               THEN NULL
+             ELSE u.photo_url
+           END as sender_photo,
            COALESCE(sm.role, 'STUDENT') as sender_role,
            CASE WHEN sm.role = 'COUNSELOR' THEN 1 ELSE 0 END as is_counselor
     FROM report_messages m
     JOIN users u ON u.id = m.sender_user_id
+    JOIN reports r ON r.id = m.report_id AND r.school_id = m.school_id
+    LEFT JOIN student_profiles sp ON sp.user_id = r.student_id AND sp.school_id = r.school_id
     LEFT JOIN school_memberships sm ON sm.user_id = m.sender_user_id AND sm.school_id = m.school_id
     WHERE m.report_id = ? AND m.school_id = ?
     ORDER BY m.created_at ASC
   `)
-    .bind(reportId, membership.school_id)
+    .bind(membership.role, membership.role, reportId, membership.school_id)
     .all();
 
   return successResponse(c, rows.results || []);

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class StorageService {
   static const String _keyToken = 'auth_token';
+  static const String _keyTokenFallback = 'auth_token_fallback';
   static const String _keyActiveSchoolId = 'active_school_id';
   static const String _keyOnboardingCompleted = 'onboarding_completed';
   static const String _keyUserData = 'user_data';
@@ -16,17 +17,36 @@ class StorageService {
   })  : _secureStorage = secureStorage,
         _prefs = prefs;
 
-  // Secure Token
+  // Secure Token with safe fallback for Android Keystore/ROM issues
   Future<void> saveAuthToken(String token) async {
-    await _secureStorage.write(key: _keyToken, value: token);
+    try {
+      await _secureStorage.write(key: _keyToken, value: token);
+    } catch (_) {
+      // Fallback if Android Keystore fails on certain devices
+    }
+    await _prefs.setString(_keyTokenFallback, token);
   }
 
   Future<String?> getAuthToken() async {
-    return await _secureStorage.read(key: _keyToken);
+    try {
+      final secureToken = await _secureStorage.read(key: _keyToken);
+      if (secureToken != null && secureToken.isNotEmpty) {
+        return secureToken;
+      }
+    } catch (_) {
+      // Corrupted Keystore entry (e.g., AEADBadTagException) — clear safely
+      try {
+        await _secureStorage.deleteAll();
+      } catch (_) {}
+    }
+    return _prefs.getString(_keyTokenFallback);
   }
 
   Future<void> clearAuthToken() async {
-    await _secureStorage.delete(key: _keyToken);
+    try {
+      await _secureStorage.delete(key: _keyToken);
+    } catch (_) {}
+    await _prefs.remove(_keyTokenFallback);
   }
 
   // Active School Context
@@ -58,7 +78,10 @@ class StorageService {
 
   // Clear all session data on logout
   Future<void> clearAll() async {
-    await _secureStorage.deleteAll();
+    try {
+      await _secureStorage.deleteAll();
+    } catch (_) {}
+    await _prefs.remove(_keyTokenFallback);
     await _prefs.remove(_keyActiveSchoolId);
     await _prefs.remove(_keyUserData);
   }

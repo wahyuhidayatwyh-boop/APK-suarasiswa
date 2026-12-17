@@ -16,6 +16,7 @@ abstract class ReportRepository {
     required String incidentLocation,
     required String reporterType,
     required ReportPriority priority,
+    bool? hideIdentity,
     List<String> attachmentUrls,
   });
   Future<ApiResponse<ReportModel>> updateReportStatus({
@@ -105,6 +106,7 @@ class MockReportRepository implements ReportRepository {
     required String incidentLocation,
     required String reporterType,
     required ReportPriority priority,
+    bool? hideIdentity,
     List<String> attachmentUrls = const [],
   }) async {
     await Future.delayed(const Duration(milliseconds: 600));
@@ -114,6 +116,7 @@ class MockReportRepository implements ReportRepository {
     final studentId = authState.studentProfile?.studentId ?? '12345';
     final studentName = authState.studentProfile?.name ?? authState.user?.name ?? 'Siswa';
     final className = authState.studentProfile?.className ?? 'Kelas';
+    final isHidden = hideIdentity ?? (authState.studentProfile?.hideIdentity ?? false);
 
     final now = DateTime.now();
     final dateStr =
@@ -124,8 +127,8 @@ class MockReportRepository implements ReportRepository {
       id: 'RPT_${_uuid.v4().substring(0, 8)}',
       schoolId: schoolId,
       studentId: studentId,
-      studentName: studentName,
-      className: className,
+      studentName: isHidden ? 'Siswa Anonim' : studentName,
+      className: isHidden ? 'Identitas Disembunyikan' : className,
       reportCode: reportCode,
       type: type,
       category: category,
@@ -136,6 +139,7 @@ class MockReportRepository implements ReportRepository {
       priority: priority,
       status: ReportStatus.submitted,
       attachmentUrls: attachmentUrls,
+      isIdentityHidden: isHidden,
       createdAt: now,
     );
 
@@ -306,6 +310,7 @@ class ApiReportRepository implements ReportRepository {
     required String incidentLocation,
     required String reporterType,
     required ReportPriority priority,
+    bool? hideIdentity,
     List<String> attachmentUrls = const [],
   }) async {
     return await _apiClient.post<ReportModel>(
@@ -318,6 +323,7 @@ class ApiReportRepository implements ReportRepository {
         'incident_location': incidentLocation,
         'reporter_type': reporterType,
         'priority': priority.value,
+        'hide_identity': ?hideIdentity,
         'attachment_urls': attachmentUrls,
       },
       fromJsonT: (data) => ReportModel.fromJson(data),

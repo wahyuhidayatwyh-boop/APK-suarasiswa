@@ -30,7 +30,7 @@ app.use('*', async (c, next) => {
   return corsMiddleware(c, next);
 });
 
-app.use('*', rateLimit(120, 60)); // 120 reqs / min per client
+app.use('*', rateLimit(600, 60)); // 600 reqs / min per client/NAT IP for school-wide usage
 
 // 2. Health check route
 app.get('/health', (c) => {

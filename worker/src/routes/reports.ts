@@ -16,9 +16,10 @@ reports.get('/', async (c) => {
 
   let rows;
   if (membership.role === 'COUNSELOR') {
-    // Counselor sees all reports in this school
+    // Counselor sees all reports in this school (mask student name/class when student enables hide_identity)
     rows = await c.env.DB.prepare(`
       SELECT r.*, COALESCE(sp.name, u.name) as student_name, c.name as class_name, u.name as reporter_name,
+             COALESCE(sp.hide_identity, 0) as student_hide_identity,
              (SELECT GROUP_CONCAT(file_url, '|||') FROM report_attachments WHERE report_id = r.id) as attachments_concat
       FROM reports r
       LEFT JOIN student_profiles sp ON sp.user_id = r.student_id AND sp.school_id = r.school_id
@@ -30,11 +31,21 @@ reports.get('/', async (c) => {
       ORDER BY r.created_at DESC
     `)
       .bind(membership.school_id)
-      .all<Report & { student_name: string; class_name: string; reporter_name: string; attachments_concat?: string }>();
+      .all<Report & { student_name: string; class_name: string; reporter_name: string; student_hide_identity?: number; attachments_concat?: string }>();
     
     if (rows.results) {
       for (const r of rows.results) {
         (r as any).attachment_urls = r.attachments_concat ? r.attachments_concat.split('|||').filter(Boolean) : [];
+        const isHidden =
+          Number((r as any).hide_identity || 0) === 1 ||
+          Number(r.student_hide_identity || 0) === 1 ||
+          r.reporter_type === 'anonymous';
+        (r as any).is_identity_hidden = isHidden;
+        if (isHidden) {
+          r.student_name = 'Siswa Anonim';
+          r.reporter_name = 'Siswa Anonim';
+          r.class_name = 'Identitas Disembunyikan';
+        }
       }
     }
   } else {
@@ -78,6 +89,7 @@ reports.post('/', async (c) => {
     incident_location?: string;
     reporter_type?: string;
     priority?: string;
+    hide_identity?: boolean | number;
     attachment_urls?: string[];
   }>();
 
@@ -86,7 +98,7 @@ reports.post('/', async (c) => {
   }
 
   const rawType = (body.type || 'bullying').toLowerCase();
-  const validTypes = ['bullying', 'kritik_saran', 'aspirasi', 'grievance', 'suggestion'];
+  const validTypes = ['bullying', 'konseling', 'kritik_saran', 'aspirasi', 'grievance', 'suggestion'];
   const reportType = validTypes.includes(rawType) ? rawType : 'bullying';
 
   const rawPriority = (body.priority || 'normal').toLowerCase();
@@ -99,19 +111,42 @@ reports.post('/', async (c) => {
     : rawReporter.includes('anonim') || rawReporter === 'anonymous' ? 'anonymous' 
     : 'victim';
 
-  const now = new Date();
-  const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');
+  const now = new Date().toISOString();
+  if (typeof body.hide_identity === 'boolean' || typeof body.hide_identity === 'number') {
+    const syncFlag = body.hide_identity === true || body.hide_identity === 1 ? 1 : 0;
+    await c.env.DB.prepare(
+      'UPDATE student_profiles SET hide_identity = ?, updated_at = ? WHERE user_id = ? AND school_id = ?'
+    )
+      .bind(syncFlag, now, user.id, membership.school_id)
+      .run();
+  }
+
+  const profilePrivacyRow = await c.env.DB.prepare(
+    'SELECT hide_identity FROM student_profiles WHERE user_id = ? AND school_id = ?'
+  )
+    .bind(user.id, membership.school_id)
+    .first<{ hide_identity?: number }>();
+
+  const hideIdentityFlag =
+    body.hide_identity === true ||
+    body.hide_identity === 1 ||
+    reporterType === 'anonymous' ||
+    Number(profilePrivacyRow?.hide_identity || 0) === 1
+      ? 1
+      : 0;
+
+  const dateStr = now.slice(0, 10).replace(/-/g, '');
   const randomSuffix = crypto.randomUUID().substring(0, 4).toUpperCase();
   const reportCode = `LAP-${dateStr}-${randomSuffix}`;
   const reportId = `REP_${crypto.randomUUID().substring(0, 8).toUpperCase()}`;
-  const nowIso = now.toISOString();
+  const nowIso = now;
 
   // 1. Insert report
   await c.env.DB.prepare(`
     INSERT INTO reports (
       id, school_id, student_id, report_code, type, category, description,
-      incident_date, incident_location, reporter_type, priority, status, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      incident_date, incident_location, reporter_type, priority, status, hide_identity, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `)
     .bind(
       reportId,
@@ -126,6 +161,7 @@ reports.post('/', async (c) => {
       reporterType,
       priority,
       'pending',
+      hideIdentityFlag,
       nowIso,
       nowIso
     )
@@ -184,7 +220,7 @@ reports.post('/', async (c) => {
     console.error('Failed to notify counselors:', notifErr);
   }
 
-  const createdReport: Report & { attachment_urls?: string[] } = {
+  const createdReport: Report & { attachment_urls?: string[]; is_identity_hidden?: boolean } = {
     id: reportId,
     school_id: membership.school_id,
     student_id: user.id,
@@ -197,6 +233,8 @@ reports.post('/', async (c) => {
     reporter_type: reporterType,
     priority: priority,
     status: 'pending',
+    hide_identity: hideIdentityFlag,
+    is_identity_hidden: hideIdentityFlag === 1,
     attachment_urls: body.attachment_urls || [],
     created_at: nowIso,
     updated_at: nowIso,
@@ -212,7 +250,8 @@ reports.get('/:id', async (c) => {
   const membership = c.get('membership')!;
 
   const report = await c.env.DB.prepare(`
-    SELECT r.*, COALESCE(sp.name, u.name) as student_name, c.name as class_name
+    SELECT r.*, COALESCE(sp.name, u.name) as student_name, c.name as class_name,
+           COALESCE(sp.hide_identity, 0) as student_hide_identity
     FROM reports r
     LEFT JOIN student_profiles sp ON sp.user_id = r.student_id AND sp.school_id = r.school_id
     LEFT JOIN classes c ON c.id = sp.class_id
@@ -220,7 +259,7 @@ reports.get('/:id', async (c) => {
     WHERE r.id = ? AND r.school_id = ?
   `)
     .bind(reportId, membership.school_id)
-    .first<Report & { student_name?: string; class_name?: string }>();
+    .first<Report & { student_name?: string; class_name?: string; student_hide_identity?: number }>();
 
   if (!report) {
     return errorResponse(c, 'NOT_FOUND', 'Laporan tidak ditemukan di sekolah ini.', 404);
@@ -239,6 +278,16 @@ reports.get('/:id', async (c) => {
     .all<{ file_url: string }>();
 
   (report as any).attachment_urls = attachments.results?.map((a) => a.file_url) || [];
+  const isHidden =
+    Number((report as any).hide_identity || 0) === 1 ||
+    Number(report.student_hide_identity || 0) === 1 ||
+    report.reporter_type === 'anonymous';
+  (report as any).is_identity_hidden = isHidden;
+
+  if (membership.role === 'COUNSELOR' && isHidden) {
+    report.student_name = 'Siswa Anonim';
+    report.class_name = 'Identitas Disembunyikan';
+  }
 
   // Student cannot see counselor internal notes
   if (membership.role === 'STUDENT') {
